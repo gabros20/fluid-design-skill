@@ -20,10 +20,12 @@ export const HELP = `fluid ${SKILL_VERSION} — fluid-design: one set of size to
   fluid init [--mode frame|range|static] [--frame 1680x1050] [--phone 390] [--tablet 834@600]
              [--desktop-from 1024] [--root 16] [--grow-until frame|none|1920]
              [--styling css|scss|modules|tailwind] [--framework html|astro|next]
-             [--out dir] [--tokens tokens.json] [--zoom] [--no-fit] [--yes] [--force]
+             [--out dir] [--tokens a.tokens.json,…] [--zoom] [--no-fit] [--yes] [--force]
       write fluid.config.json and generate. Asks for the frame on a terminal; --yes takes the defaults.
+      DTCG files in tokens/ that hold fluid size tokens become the source unless --tokens names others.
   fluid add <name> <desktop>[/<phone>[/<tablet>]] [--role display|copy|space] [--force]
-      add a token as drawn, e.g. fluid add text-hero 120/48 --role display, and regenerate
+      add a token as drawn, e.g. fluid add text-hero 120/48 --role display, and regenerate.
+      With DTCG sources it is written there ($value + $extensions.fluid.phone), else in the config.
   fluid generate [--check] [--watch] [--dry] [--force]
       write output.dir from the config (--check: exit 1 if it is out of date)
   fluid check [--verbose]
@@ -35,7 +37,7 @@ export const HELP = `fluid ${SKILL_VERSION} — fluid-design: one set of size to
   fluid verify <url> [--engines chromium,firefox,webkit] [--checks build,fidelity,fit,font,fallback,perf] [--json]
       real browsers against the model (needs Playwright in the project)
   fluid migrate [--write]
-      convert a fluid-design 2 project
+      convert a fluid-design 2 project; on a 3 project, rewrite min/max size tokens to $value + phone
 
   --config <file>   use this config instead of the nearest fluid.config.json`
 

@@ -238,7 +238,7 @@
       }
     },
     "source": {
-      "description": "DTCG token files (paths from the config) whose dimension tokens carry `$extensions.fluid` (`phone`, `tablet`, `role`). Merged with `tokens`; a name in both is an error.",
+      "description": "DTCG token files (paths from the config) whose dimension tokens carry `$extensions.fluid`: `$value` is the desktop size, `phone`, `tablet` and `role` the rest. A `min` / `max` token is read as phone / desktop (`fluid migrate --write` rewrites it). `fluid add` writes here when it is set. Merged with `tokens`; a name in both is an error.",
       "type": "array",
       "items": {
         "type": "string"

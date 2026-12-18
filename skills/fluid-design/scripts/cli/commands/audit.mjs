@@ -47,6 +47,7 @@ export function cmdCheck(flags) {
   const p = project(flags)
   let bad = 0
   console.log(`${c.green('✓')} fluid.config.json: ${p.config.mode} mode, frame ${p.config.frame.width}×${p.config.frame.height}, phone ${p.config.phone.width}, ${Object.keys(p.tokens).length} tokens`)
+  if (p.legacy.length) console.log(`${c.yellow('!')} ${p.legacy.length} token${p.legacy.length === 1 ? '' : 's'} in the min/max shape (${[...new Set(p.legacy.map((l) => l.file))].join(', ')}): read as phone = min, desktop = max. ${c.bold('fluid migrate --write')} rewrites them to $value + phone.`)
   const rows = diffOutput(p).filter((r) => r.state !== 'ok')
   if (rows.length) {
     bad++

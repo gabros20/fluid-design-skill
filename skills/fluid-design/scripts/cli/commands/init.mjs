@@ -4,13 +4,16 @@
 //   fluid init [--mode frame|range|static] [--frame 1680x1050] [--phone 390] [--tablet 834@600]
 //              [--desktop-from 1024] [--root 16] [--grow-until frame|none|<px>]
 //              [--styling css|scss|modules|tailwind] [--framework html|astro|next]
-//              [--out dir] [--tokens tokens.json] [--zoom] [--no-fit] [--yes] [--force]
+//              [--out dir] [--tokens a.tokens.json,b.tokens.json] [--zoom] [--no-fit] [--yes] [--force]
+//
+// Without --tokens, DTCG files that already hold fluid size tokens (tokens/, src/tokens/,
+// design-tokens/: *.tokens.json with $extensions.fluid) become the source.
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { createInterface } from 'node:readline'
 import { CONFIG_VERSION, FRAMEWORKS, MODES, SCHEMA_URL, STARTER_TOKENS, STYLINGS, normaliseConfig } from '../../lib/spec.mjs'
-import { loadProject } from '../../lib/project.mjs'
+import { loadProject, readDtcg, readJson } from '../../lib/project.mjs'
 import { buildOutput } from '../../lib/emit/output.mjs'
 import { writeOutput } from '../files.mjs'
 import { parseWxH, posInt, oneOf } from '../args.mjs'
@@ -53,6 +56,27 @@ async function ask(questions) {
   return answers
 }
 
+/** DTCG files in the usual places that already hold fluid size tokens. */
+export function detectSources(root) {
+  const out = []
+  for (const dir of ['tokens', 'src/tokens', 'design-tokens']) {
+    let names = []
+    try {
+      names = readdirSync(join(root, dir)).filter((n) => n.endsWith('.tokens.json')).sort()
+    } catch {
+      continue
+    }
+    for (const n of names) {
+      try {
+        if (Object.keys(readDtcg(readJson(join(root, dir, n)), 16, n)).length) out.push(`${dir}/${n}`)
+      } catch {
+        // a file the reader rejects is reported by fluid check once it is a source, not guessed at here
+      }
+    }
+  }
+  return out
+}
+
 const parseGrow = (v) => (v === undefined ? undefined : v === 'frame' || v === 'none' ? v : posInt(v, 'grow-until'))
 
 export async function cmdInit(flags) {
@@ -89,7 +113,8 @@ export async function cmdInit(flags) {
   const styling = oneOf(flags.styling, STYLINGS, 'styling') ?? det.styling
   const framework = oneOf(flags.framework, FRAMEWORKS, 'framework') ?? det.framework
   const scale = frame[0] / 1680
-  const tokens = flags.tokens ? {} : Object.fromEntries(Object.entries(STARTER_TOKENS).map(([n, t]) => [n, { ...t, desktop: Math.round(t.desktop * scale) }]))
+  const sources = flags.tokens ? String(flags.tokens).split(',').map((f) => f.trim()).filter(Boolean) : detectSources(root)
+  const tokens = sources.length ? {} : Object.fromEntries(Object.entries(STARTER_TOKENS).map(([n, t]) => [n, { ...t, desktop: Math.round(t.desktop * scale) }]))
   const raw = {
     $schema: SCHEMA_URL,
     version: CONFIG_VERSION,
@@ -102,13 +127,13 @@ export async function cmdInit(flags) {
     growUntil: parseGrow(flags['grow-until']) ?? 'frame',
     fit: flags.fit !== false,
     zoom: flags.zoom === true,
-    ...(flags.tokens ? { source: [String(flags.tokens)] } : {}),
+    ...(sources.length ? { source: sources } : {}),
     tokens,
     output: { dir: flags.out ? String(flags.out) : det.out, styling, framework, prefix: styling === 'tailwind' ? 'fluid-' : '' },
   }
   normaliseConfig(raw) // throws with every problem before anything is written
   writeFileSync(configPath, prettyJson(raw) + '\n')
-  console.log(`${c.green('✓')} fluid.config.json: ${mode} mode, frame ${frame[0]}×${frame[1]}, phone ${phone}, ${styling} on ${framework}${flags.tokens ? `, tokens from ${flags.tokens}` : `, ${Object.keys(tokens).length} starter tokens (replace them with the design's sizes)`}`)
+  console.log(`${c.green('✓')} fluid.config.json: ${mode} mode, frame ${frame[0]}×${frame[1]}, phone ${phone}, ${styling} on ${framework}${sources.length ? `, sizes from ${sources.join(', ')}` : `, ${Object.keys(tokens).length} starter tokens (replace them with the design's sizes)`}`)
 
   const p = loadProject(configPath)
   for (const r of writeOutput(p, { force: !!flags.force })) console.log(`${c.green('✓')} wrote ${relative(root, join(p.outDir, r.rel))}`)

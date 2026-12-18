@@ -1,10 +1,11 @@
-// migrate.mjs — fluid migrate [--write]: convert a fluid-design 2 project to 3.
+// migrate.mjs — fluid migrate [--write]: convert a fluid-design 2 project to 3, and rewrite DTCG
+// size tokens written in the min/max (clamp) shape to $value + $extensions.fluid.phone.
 // Without --write it prints the new config, the notes and the unit uses; with --write it saves the
 // config (the old one kept as fluid.config.v2.json), rewrites the 1:1 unit uses and generates.
 
 import { copyFileSync, existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
-import { findConfig, readJson, loadProject } from '../../lib/project.mjs'
+import { canonicaliseDtcg, findConfig, patchDtcgText, readJson, loadProject } from '../../lib/project.mjs'
 import { isOld, migrateConfig, readV2Settings, rewriteUnits } from '../../lib/migrate.mjs'
 import { isSkippedDir } from '../../lib/skip-dirs.mjs'
 import { writeOutput } from '../files.mjs'
@@ -29,7 +30,7 @@ export function cmdMigrate(flags) {
   const path = flags.config ?? findConfig()
   if (!path) fail('No fluid.config.json here or above.', 2)
   const raw = readJson(path)
-  if (!isOld(raw)) return void console.log(`${c.green('✓')} already a version 3 config`)
+  if (!isOld(raw)) return migrateTokenShape(path, raw, flags)
   const root = join(path, '..')
   const outDir = join(root, raw.output?.dir ?? 'src/styles/fluid')
   const files = sources(root, outDir)
@@ -67,4 +68,26 @@ export function cmdMigrate(flags) {
   const p = loadProject(path)
   for (const r of writeOutput(p, { force: true })) console.log(`${c.green('✓')} ${r.state === 'orphan' ? 'deleted' : 'wrote'} ${relative(process.cwd(), join(p.outDir, r.rel))}`)
   console.log(`${c.green('✓')} migrated. The old config is fluid.config.v2.json; v2-only generated files (base.css, fluid.ts, cn.ts, runtime/) are yours to delete.`)
+}
+
+/** A version 3 config: rewrite min/max tokens in its DTCG sources to the shape fluid add writes. */
+function migrateTokenShape(path, raw, flags) {
+  const root = join(path, '..')
+  const rootPx = raw.rootFontSize ?? 16
+  const changes = []
+  for (const rel of raw.source ?? []) {
+    const file = join(root, rel)
+    if (!existsSync(file)) continue
+    const text = readFileSync(file, 'utf8')
+    const doc = readJson(file)
+    const { names, edits } = canonicaliseDtcg(doc, rootPx, rel)
+    if (names.length) changes.push({ rel, file, names, json: patchDtcgText(text, edits) })
+  }
+  if (!changes.length) return void console.log(`${c.green('✓')} already a version 3 config, and every source token has the $value + phone shape`)
+  for (const ch of changes) console.log(`${ch.rel}: ${ch.names.length} token${ch.names.length === 1 ? '' : 's'} in the min/max shape (${ch.names.join(', ')}) ${flags.write ? 'rewritten' : 'become'}: $value = max (the desktop size), phone = min. The CSS does not change.`)
+  if (!flags.write) return void console.log(`\nNothing written. ${c.bold('fluid migrate --write')} saves it.`)
+  for (const ch of changes) writeFileSync(ch.file, ch.json)
+  const p = loadProject(path)
+  const rows = writeOutput(p, {})
+  console.log(`${c.green('✓')} rewritten; generated files ${rows.length ? 'updated' : 'unchanged'}`)
 }
