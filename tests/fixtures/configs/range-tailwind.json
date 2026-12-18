@@ -1,0 +1,2 @@
+{ "version": 3, "mode": "range", "output": { "styling": "tailwind", "framework": "next", "prefix": "fluid-" },
+  "tokens": { "text-display": { "role": "display", "desktop": 96, "phone": 44 }, "text-body": { "role": "copy", "desktop": 18, "phone": 16 }, "space-section": { "desktop": 160, "phone": 72 }, "gutter-wide": { "desktop": 120, "phone": 24 } } }

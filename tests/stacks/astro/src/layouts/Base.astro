@@ -1,0 +1,19 @@
+---
+import '../styles/fluid/fluid.css'
+import FluidHead from '../styles/fluid/FluidHead.astro'
+const { title = 'fluid-design · Astro' } = Astro.props
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <FluidHead />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+<style is:global>
+  body { margin: 0; font-family: system-ui, sans-serif; }
+</style>

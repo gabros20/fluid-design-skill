@@ -1,0 +1,2 @@
+{ "version": 3, "growUntil": "none", "roles": { "caption": { "desktop": 0.2, "phone": 0.4 } }, "rootFontSize": 16,
+  "tokens": { "text-caption": { "role": "caption", "desktop": 13, "phone": 12 }, "space-zero": { "desktop": 0, "phone": 0 }, "space-hero": { "desktop": 1050, "phone": 640 } } }

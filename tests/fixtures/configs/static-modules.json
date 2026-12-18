@@ -1,0 +1,2 @@
+{ "version": 3, "mode": "static", "fit": false, "output": { "styling": "modules", "framework": "next" },
+  "tokens": { "text-body": { "role": "copy", "desktop": 18, "phone": 16 }, "space-section": { "desktop": 160, "phone": 72 } } }

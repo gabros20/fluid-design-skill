@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../skills/fluid-design/assets/fluid.config.schema.json",
+  "version": 3,
+  "mode": "frame",
+  "frame": { "width": 1680, "height": 1050 },
+  "phone": { "width": 390 },
+  "zoom": true,
+  "tokens": {
+    "text-display": { "role": "display", "desktop": 96, "phone": 44 },
+    "text-body": { "role": "copy", "desktop": 18, "phone": 16 },
+    "space-section": { "desktop": 160, "phone": 72 },
+    "space-gap": { "desktop": 32, "phone": 16 },
+    "space-card": { "desktop": 40, "phone": 24 }
+  },
+  "output": { "dir": "src/styles/fluid", "styling": "scss", "framework": "astro" }
+}

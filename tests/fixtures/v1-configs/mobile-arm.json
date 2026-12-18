@@ -1,4 +1,0 @@
-{
-  "$schema": "../../../assets/fluid.config.schema.json",
-  "mobile": { "enabled": true }
-}

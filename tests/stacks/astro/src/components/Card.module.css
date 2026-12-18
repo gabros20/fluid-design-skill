@@ -1,0 +1,10 @@
+/* A CSS Module: custom properties are global, so the module reads the tokens as is. */
+.card {
+  padding: var(--space-card);
+  border: 1px solid currentColor;
+  border-radius: calc(12 * var(--fluid-k));
+}
+.title {
+  font-size: var(--text-body);
+  margin: 0;
+}

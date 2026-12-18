@@ -1,0 +1,207 @@
+// core.test.mjs — config validation, the maths, the emitters, DTCG, the audit rules, migration.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { normaliseConfig, ConfigError, jsonSchema, STARTER_TOKENS } from '../../skills/fluid-design/scripts/lib/spec.mjs'
+import { resolve, css, tokenExpr, isType } from '../../skills/fluid-design/scripts/lib/model.mjs'
+import { buildOutput, zoomInline } from '../../skills/fluid-design/scripts/lib/emit/output.mjs'
+import { readDtcg } from '../../skills/fluid-design/scripts/lib/project.mjs'
+import { auditText } from '../../skills/fluid-design/scripts/lib/audit.mjs'
+import { migrateConfig, rewriteUnits, isOld } from '../../skills/fluid-design/scripts/lib/migrate.mjs'
+import { TOKENS } from '../helpers.mjs'
+
+const near = (a, b, eps = 0.01) => assert.ok(Math.abs(a - b) <= eps, `${a} ≉ ${b}`)
+const cfg = (extra = {}) => normaliseConfig({ version: 3, tokens: TOKENS, ...extra })
+
+test('validation lists every problem, with did-you-mean', () => {
+  try {
+    normaliseConfig({ version: 3, fram: {}, mode: 'frmae', tokens: { 'text-x': { role: 'dispaly', desktop: '96px' }, 'fluid-k': { desktop: 1 } } })
+    assert.fail('should throw')
+  } catch (err) {
+    assert.ok(err instanceof ConfigError)
+    const all = err.problems.join('\n')
+    assert.match(all, /fram: unknown key — did you mean "frame"/)
+    assert.match(all, /"frmae" is not one of .* did you mean "frame"/)
+    assert.match(all, /desktop: expected a size in px as drawn/)
+    assert.match(all, /"dispaly" is not a role .* did you mean "display"/)
+    assert.match(all, /fluid- are fluid-design's own/)
+  }
+})
+
+test('version 2 is refused with the migrate pointer; cross-field rules hold', () => {
+  assert.throws(() => normaliseConfig({ version: 2 }), /fluid migrate/)
+  assert.throws(() => normaliseConfig({ version: 3, growUntil: 1400 }), /growUntil \(1400\) must be at least frame.width/)
+  assert.throws(() => normaliseConfig({ version: 3, tablet: { width: 834, from: 1100 } }), /tablet.from/)
+  assert.throws(() => normaliseConfig({ version: 3, desktopFrom: 1800 }), /desktopFrom/)
+  assert.throws(() => normaliseConfig({ version: 3, output: { prefix: 'fluid-' }, tokens: { gutter: { desktop: 1 } } }), /--fluid-gutter/)
+  assert.ok(isOld({ version: 2 }) && !isOld({ version: 3 }))
+})
+
+test('the schema covers every key', () => {
+  const s = jsonSchema()
+  for (const k of ['mode', 'frame', 'phone', 'tablet', 'desktopFrom', 'rootFontSize', 'growUntil', 'phoneScale', 'roles', 'fit', 'zoom', 'page', 'tokens', 'source', 'output']) assert.ok(s.properties[k], k)
+})
+
+test('frame mode: exact at the frame, proportional below it, held above it', () => {
+  const c = cfg()
+  const at = resolve(c, c.tokens, { w: 1680, h: 1050 }).values
+  for (const [n, t] of Object.entries(TOKENS)) near(at[n], t.desktop)
+  const r = resolve(c, c.tokens, { w: 1420, h: 888 }).values
+  near(r['space-section'], 160 * 1420 / 1680) // layout: proportional
+  near(r['text-display'], 0.38 * 96 * 16 / 16 + 0.62 * 96 * 1420 / 1680) // display: damped
+  assert.ok(r['text-body'] / 18 > r['space-section'] / 160, 'copy shrinks less than layout')
+  const wide = resolve(c, c.tokens, { w: 2560, h: 1440 }).values
+  for (const [n, t] of Object.entries(TOKENS)) near(wide[n], t.desktop)
+})
+
+test('growUntil as a screen width keeps scaling to it, then holds', () => {
+  const c = cfg({ growUntil: 1920 })
+  near(resolve(c, c.tokens, { w: 1920, h: 1200 }).values['space-section'], 160 * 1920 / 1680)
+  near(resolve(c, c.tokens, { w: 2560, h: 1440 }).values['space-section'], 160 * 1920 / 1680)
+  const none = cfg({ growUntil: 'none' })
+  near(resolve(none, none.tokens, { w: 2520, h: 1440 }).values['space-section'], 240)
+})
+
+test('the height arm fits a short window; outside it nothing reads the height', () => {
+  const c = cfg()
+  const plain = resolve(c, c.tokens, { w: 1440, h: 760 }).values
+  const plainTaller = resolve(c, c.tokens, { w: 1440, h: 1200 }).values
+  assert.deepEqual(plain, plainTaller)
+  const fit = resolve(c, c.tokens, { w: 1440, h: 760, fit: true })
+  near(fit.values['space-section'], 160 * 760 / 1050)
+  near(fit.k * 1050, 760)
+})
+
+test('phone band: exact at the phone frame, held between the scale limits', () => {
+  const c = cfg()
+  const at = resolve(c, c.tokens, { w: 390, h: 844 }).values
+  for (const [n, t] of Object.entries(TOKENS)) near(at[n], t.phone)
+  const small = resolve(c, c.tokens, { w: 280, h: 600 }).values
+  near(small['space-section'], 72 * 0.82)
+  const big = resolve(c, c.tokens, { w: 1000, h: 800 }).values
+  near(big['space-section'], 72 * 1.3)
+})
+
+test('range and static modes', () => {
+  const r = cfg({ mode: 'range' })
+  near(resolve(r, r.tokens, { w: 390, h: 844 }).values['text-display'], 44)
+  near(resolve(r, r.tokens, { w: 1680, h: 1050 }).values['text-display'], 96)
+  near(resolve(r, r.tokens, { w: 1035, h: 900 }).values['text-display'], 70)
+  near(resolve(r, r.tokens, { w: 2560, h: 1440 }).values['text-display'], 96)
+  const s = cfg({ mode: 'static' })
+  near(resolve(s, s.tokens, { w: 1100, h: 900 }).values['text-display'], 96)
+  near(resolve(s, s.tokens, { w: 1000, h: 900 }).values['text-display'], 44)
+  assert.doesNotMatch(buildOutput(s, s.tokens)['fluid.css'], /\d+vw/)
+})
+
+test('a reader font size moves the rem part only', () => {
+  const c = cfg()
+  const a = resolve(c, c.tokens, { w: 1680, h: 1050 }).values['text-body']
+  const b = resolve(c, c.tokens, { w: 1680, h: 1050, root: 20 }).values['text-body']
+  near(b / a, 1 + 0.67 * 0.25, 0.001)
+})
+
+test('zoom compensation multiplies the vw terms of type tokens only', () => {
+  const c = cfg({ zoom: true })
+  const out = buildOutput(c, c.tokens)
+  assert.match(out['fluid.css'], /--text-display: min\(max\(calc\(5\.7143vw \* var\(--fluid-zoom, 1\)\)|var\(--fluid-zoom, 1\)/)
+  const lines = out['fluid.css'].split('\n').filter((l) => /--space-section:/.test(l))
+  for (const l of lines) assert.doesNotMatch(l, /fluid-zoom/)
+  const z = resolve(c, c.tokens, { w: 1920, h: 1200, zoom: 1.25 }).values
+  near(z['text-display'], 96 * 1.0 + 0, 0.01) // held at the frame size, so the zoom is the browser's own
+  const zSmall = resolve(c, c.tokens, { w: 1440, h: 900, zoom: 1.25 }).values
+  const noZ = resolve({ ...c, zoom: false }, c.tokens, { w: 1440, h: 900, zoom: 1.25 }).values
+  assert.ok(zSmall['text-body'] > noZ['text-body'])
+  near(zSmall['space-section'], noZ['space-section'])
+  assert.ok(isType('text-x', { role: 'space' }) && !isType('space-x', { role: 'space' }))
+})
+
+test('fluid.css layers: static first, fluid and svh behind @supports, no motion properties', () => {
+  const c = cfg()
+  const f = buildOutput(c, c.tokens)['fluid.css']
+  const iStatic = f.indexOf('--text-display: 2.75rem')
+  const iSupports = f.indexOf('@supports (width: min(1px, 1vw))')
+  assert.ok(iStatic > 0 && iSupports > iStatic)
+  assert.match(f, /@property --text-display \{ syntax: '<length>'; inherits: true; initial-value: 0px; \}/)
+  assert.match(f, /\[data-fluid-fit\]/)
+  assert.doesNotMatch(f, /^\s*(transform|translate|scale|opacity|will-change|overflow)\s*:/m)
+  assert.deepEqual(auditText(f, 'fluid.css').filter((x) => x.level === 'error'), [])
+})
+
+test('every styling and framework emits its files', () => {
+  const files = (o, zoom = false) => Object.keys(buildOutput(normaliseConfig({ version: 3, tokens: TOKENS, zoom, output: o }), TOKENS)).sort()
+  assert.deepEqual(files({ styling: 'css' }), ['README.md', 'fluid.css', 'fluid.d.ts', 'fluid.js'])
+  assert.ok(files({ styling: 'scss' }).includes('_index.scss'))
+  assert.ok(files({ styling: 'tailwind', prefix: 'fluid-' }).includes('tailwind.css'))
+  assert.ok(files({ framework: 'html' }, true).includes('zoom.classic.js'))
+  assert.ok(files({ framework: 'astro' }, true).includes('FluidHead.astro'))
+  assert.ok(files({ framework: 'next' }, true).includes('FluidHead.tsx'))
+  const tw = buildOutput(normaliseConfig({ version: 3, tokens: TOKENS, output: { styling: 'tailwind', prefix: 'fluid-' } }), TOKENS)['tailwind.css']
+  assert.match(tw, /--text-display: var\(--fluid-text-display\)/)
+  assert.match(tw, /--spacing-section: var\(--fluid-space-section\)/)
+  assert.match(tw, /@custom-variant fluid-desktop \(@media \(min-width: 1024px\)\)/)
+})
+
+test('the zoom inline script hashes to its CSP hash', async () => {
+  const { createHash } = await import('node:crypto')
+  const { inline, sha256 } = zoomInline()
+  assert.equal(sha256, `sha256-${createHash('sha256').update(inline).digest('base64')}`)
+  assert.doesNotMatch(inline, /^\s*\/\//m)
+})
+
+test('DTCG: $extensions.fluid tokens, inherited $type, px and rem, object values', () => {
+  const doc = {
+    text: { $type: 'dimension', hero: { $value: '120px', $extensions: { fluid: { phone: '3rem', role: 'display' } } }, body: { $value: { value: 18, unit: 'px' }, $extensions: { fluid: { phone: 16 } } } },
+    space: { section: { $type: 'dimension', $value: '10rem', $extensions: { fluid: { phone: '72px' } } }, plain: { $type: 'dimension', $value: '4px' } },
+  }
+  const t = readDtcg(doc, 16)
+  assert.deepEqual(t['text-hero'], { role: 'display', desktop: 120, phone: 48 })
+  assert.deepEqual(t['text-body'], { role: 'copy', desktop: 18, phone: 16 })
+  assert.deepEqual(t['space-section'], { role: 'space', desktop: 160, phone: 72 })
+  assert.equal(t['space-plain'], undefined)
+})
+
+test('audit rules fire on what they describe and stay quiet otherwise', () => {
+  const rules = (css) => auditText(css, 'a.css').map((f) => f.rule)
+  assert.deepEqual(rules(':root { --h: 100svh; }'), ['unguarded-unit'])
+  assert.deepEqual(rules('@supports (height: 1svh) { :root { --h: 100svh; } }'), [])
+  assert.deepEqual(rules(':root { --s: clamp(1rem, 2vw, 2rem); }'), ['unguarded-function'])
+  assert.deepEqual(rules('.a { min-height: 100svh; }'), ['no-fallback'])
+  assert.deepEqual(rules('.a { min-height: 100vh; min-height: 100svh; }'), [])
+  assert.deepEqual(rules('.a { min-height: 100vh; }'), ['vh-without-svh'])
+  assert.deepEqual(rules('.a { height: 100vh; height: 100dvh; }'), ['dvh-size'])
+  assert.deepEqual(rules('.a { font-size: 18px; }'), ['raw-font-size'])
+  assert.deepEqual(rules('.a { font-size: var(--text-body); }'), [])
+  assert.deepEqual(rules('.a { margin: calc(12px * var(--fluid-k)); }'), ['length-times-length'])
+  assert.deepEqual(rules('.a { margin: calc(12 * var(--fluid-k)); }'), [])
+  assert.deepEqual(rules('.a { padding: calc(24 * var(--fluid)); }'), ['v2-unit'])
+  assert.deepEqual(rules('.a { padding: var(--fluid-nope); }'), ['unknown-fluid-prop'])
+  assert.deepEqual(rules('@supports (width: 1cqi) { :root { --w: 50cqi; } }'), ['container-units-root'])
+  assert.deepEqual(rules('.a { padding-bottom: env(safe-area-inset-bottom); }'), ['env-no-fallback'])
+  assert.deepEqual(rules('.a { padding-bottom: env(safe-area-inset-bottom, 0px); }'), [])
+  assert.deepEqual(rules('main { overflow: hidden; }'), ['overflow-above-sticky'])
+  assert.deepEqual(rules('body { overflow-x: hidden; }'), ['overflow-on-body'])
+  assert.deepEqual(rules('html { overflow-x: clip; }'), [])
+  const astro = '---\n---\n<div/>\n<style>\n.a { font-size: 18px; }\n</style>'
+  assert.deepEqual(auditText(astro, 'x.astro').map((f) => [f.rule, f.line]), [['raw-font-size', 5]])
+})
+
+test('migration keeps the frame, damping and limits, and maps the units', () => {
+  const { config, notes } = migrateConfig({ version: 2, bands: { tablet: { enabled: true }, landscape: true, desktop: { minWidth: 1100 } }, roles: ['display', 'copy'], ui: true, zoom: true, output: { stack: 'tailwind-v4', dir: 'src/fluid' } }, { '--fluid-desktop-base-width': 1680, '--fluid-desktop-base-height': 1050, '--fluid-desktop-display-damping': 0.7, '--fluid-grow-until': 1920 })
+  assert.deepEqual(config.frame, { width: 1680, height: 1050 })
+  assert.equal(config.desktopFrom, 1100)
+  assert.equal(config.growUntil, 1920)
+  assert.equal(config.roles.display.desktop, 0.7)
+  assert.equal(config.output.styling, 'tailwind')
+  assert.equal(config.output.prefix, 'fluid-')
+  assert.ok(notes.some((n) => /landscape/.test(n)))
+  normaliseConfig(config)
+  const r = rewriteUnits('.a { padding: var(--fluid); margin: var( --fluid-ui ); font-size: calc(48 * var(--fluid-display)); }', ['display', 'copy'])
+  assert.match(r.text, /padding: var\(--fluid-k\); margin: var\(--fluid-k\)/)
+  assert.deepEqual(r.needs, [{ role: 'display', n: 48 }])
+})
+
+test('the starter tokens are valid and css() prints clamp()', () => {
+  const c = normaliseConfig({ version: 3, tokens: STARTER_TOKENS })
+  assert.match(css(tokenExpr(c, c.tokens['text-body'], 'phone')), /^clamp\(/)
+})

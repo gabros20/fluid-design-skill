@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro'
+import Card from '../components/Card.astro'
+---
+<Base>
+  <main class="fluid-page">
+    <section class="hero" data-fluid-fit>
+      <h1>Drawn at the frame</h1>
+      <p>Body copy set in the copy role.</p>
+    </section>
+    <section class="cards">
+      <Card title="One"><p>Card copy.</p></Card>
+      <Card title="Two"><p>Card copy.</p></Card>
+      <Card title="Three"><p>Card copy.</p></Card>
+    </section>
+  </main>
+</Base>
+
+<style lang="scss">
+  @use '../styles/fluid';
+
+  h1 { font-size: fluid.token(text-display); margin: 0; line-height: 1.05; }
+  p { font-size: fluid.token(text-body); }
+  section { padding-block: fluid.token(space-section); }
+  .hero {
+    box-sizing: border-box;
+    min-height: fluid.token(screen);
+    display: grid;
+    align-content: center;
+    gap: fluid.token(space-gap);
+  }
+  .cards {
+    display: grid;
+    gap: fluid.token(space-gap);
+    @include fluid.desktop { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

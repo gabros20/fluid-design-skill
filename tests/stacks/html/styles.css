@@ -1,0 +1,17 @@
+/* The plain-CSS stack: the tokens as custom properties, the bands as the same media queries. */
+body { margin: 0; font-family: system-ui, sans-serif; }
+h1 { font-size: var(--text-display); line-height: 1.05; margin: 0; }
+p { font-size: var(--text-body); }
+section { padding-block: var(--space-section); }
+.hero {
+  box-sizing: border-box;
+  min-height: var(--fluid-screen);
+  display: grid;
+  align-content: center;
+  gap: var(--space-gap);
+}
+.cards { display: grid; gap: var(--space-gap); }
+.card { padding: var(--space-card); border: 1px solid; border-radius: calc(12 * var(--fluid-k)); }
+@media (min-width: 1024px) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+}

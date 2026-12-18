@@ -1,0 +1,2 @@
+{ "version": 3, "frame": { "width": 1440, "height": 900 }, "phone": { "width": 402 }, "tablet": { "width": 834, "from": 640 },
+  "tokens": { "text-hero": { "role": "display", "desktop": 112, "phone": 48, "tablet": 72 }, "text-body": { "role": "copy", "desktop": 17, "phone": 16, "tablet": 16 }, "space-section": { "desktop": 144, "phone": 64, "tablet": 96 } } }

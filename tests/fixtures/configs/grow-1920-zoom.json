@@ -1,0 +1,2 @@
+{ "version": 3, "growUntil": 1920, "zoom": true, "output": { "styling": "scss", "framework": "astro" },
+  "tokens": { "text-display": { "role": "display", "desktop": 96, "phone": 44 }, "text-body": { "role": "copy", "desktop": 18, "phone": 16 }, "space-gap": { "desktop": 32, "phone": 16 } } }

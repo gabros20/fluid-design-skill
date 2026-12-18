@@ -5,7 +5,7 @@
 // The table holds real zoom (must be read) and the geometries that fool a
 // width-only match (must read 1): display scaling plus a side panel whose
 // share of the window equals a scaling ratio, and docked DevTools. Each row
-// runs twice: through installFluidZoom from the generated runtime/zoom.js,
+// runs twice: through installFluidZoom from the generated zoom.js,
 // and through the generated FLUID_ZOOM_INLINE string evaluated as the inline
 // <script> would be. It also checks FLUID_ZOOM_SHA256 is the hash of that
 // string, that zoom.classic.js is the same string, and the two write paths
@@ -17,8 +17,13 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
-import { normaliseStructure } from '../skills/fluid-design/scripts/lib/spec.mjs'
-import { buildOutput } from '../skills/fluid-design/scripts/lib/emit/project.mjs'
+import { normaliseConfig } from '../skills/fluid-design/scripts/lib/spec.mjs'
+import { buildOutput } from '../skills/fluid-design/scripts/lib/emit/output.mjs'
+
+const build = (extra) => {
+  const c = normaliseConfig({ version: 3, tokens: { 'text-body': { role: 'copy', desktop: 18, phone: 16 } }, ...extra })
+  return buildOutput(c, c.tokens)
+}
 
 let failures = 0
 const expect = (ok, what, extra = '') => {
@@ -116,24 +121,23 @@ function zoomOf(b) {
 
 const dir = mkdtempSync(join(tmpdir(), 'fluid-zoom-detect-'))
 try {
-  const s = normaliseStructure({ output: { stack: 'css', integration: 'none' } })
-  const { files } = buildOutput(s)
-  writeFileSync(join(dir, 'zoom.mjs'), files['runtime/zoom.js'])
+  const files = build({ zoom: true, output: { framework: 'html' } })
+  writeFileSync(join(dir, 'zoom.mjs'), files['zoom.js'])
   const mod = await import(pathToFileURL(join(dir, 'zoom.mjs')).href)
 
   // the literal and its hash
   const hash = `sha256-${createHash('sha256').update(mod.FLUID_ZOOM_INLINE, 'utf8').digest('base64')}`
   expect(/^sha256-[A-Za-z0-9+/]{43}=$/.test(mod.FLUID_ZOOM_SHA256), 'FLUID_ZOOM_SHA256 is a CSP sha256 source', mod.FLUID_ZOOM_SHA256)
   expect(mod.FLUID_ZOOM_SHA256 === hash, 'FLUID_ZOOM_SHA256 is the sha256 of FLUID_ZOOM_INLINE', `${mod.FLUID_ZOOM_SHA256} vs ${hash}`)
-  expect(/^export const FLUID_ZOOM_INLINE = "/m.test(files['runtime/zoom.js']) && !files['runtime/zoom.js'].includes('toString()'), 'runtime/zoom.js carries the inline script as a string literal, not toString')
-  expect(files['runtime/zoom.classic.js'].trimEnd().endsWith('\n' + mod.FLUID_ZOOM_INLINE) && files['runtime/zoom.classic.js'].includes(mod.FLUID_ZOOM_SHA256), 'zoom.classic.js is the same literal, with its hash')
+  expect(/^export const FLUID_ZOOM_INLINE = "/m.test(files['zoom.js']) && !files['zoom.js'].includes('toString()'), 'zoom.js carries the inline script as a string literal, not toString')
+  expect(files['zoom.classic.js'].trimEnd().endsWith('\n' + mod.FLUID_ZOOM_INLINE) && files['zoom.classic.js'].includes(mod.FLUID_ZOOM_SHA256), 'zoom.classic.js is the same literal, with its hash')
   expect(!/^\s*\/\//m.test(mod.FLUID_ZOOM_INLINE), 'the inline literal has no comment lines')
-  const next = buildOutput(normaliseStructure({ output: { stack: 'tailwind-v4', integration: 'next' } })).files
-  expect(next['integrations/next.tsx'].includes('<script nonce={nonce}'), 'Next FluidHead passes a nonce through')
-  const vite = buildOutput(normaliseStructure({ output: { stack: 'css', integration: 'vite' } })).files
-  expect(vite['integrations/vite.ts'].includes('attrs: nonce ? { nonce } : {}'), 'Vite fluidPlugin puts a nonce on the tag')
-  const off = buildOutput(normaliseStructure({ zoom: false, output: { stack: 'css', integration: 'next' } })).files
-  expect(!off['runtime/zoom.js'] && off['integrations/next.tsx'].includes('return null') && off['integrations/next.tsx'].includes('nonce?: string'), 'zoom: false keeps a FluidHead that takes a nonce and renders nothing')
+  const next = build({ zoom: true, output: { framework: 'next' } })
+  expect(next['FluidHead.tsx'].includes('<script nonce={nonce}'), 'Next FluidHead passes a nonce through')
+  const astro = build({ zoom: true, output: { framework: 'astro' } })
+  expect(astro['FluidHead.astro'].includes('Astro.csp?.insertScriptHash(FLUID_ZOOM_SHA256)') && astro['FluidHead.astro'].includes('is:inline set:html={FLUID_ZOOM_INLINE}'), 'Astro FluidHead inlines the script and adds its hash to the CSP')
+  const off = build({ zoom: false, output: { framework: 'next' } })
+  expect(!off['zoom.js'] && !off['FluidHead.tsx'] && !/fluid-zoom/.test(off['fluid.css']), 'zoom: false writes no runtime and no zoom terms')
 
   const viaInline = (env) => new Function('window', 'document', 'navigator', 'requestAnimationFrame', mod.FLUID_ZOOM_INLINE)(env.window, env.document, env.navigator, env.window.requestAnimationFrame)
 

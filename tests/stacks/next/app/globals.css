@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "../src/styles/fluid/tailwind.css";
+
+body { margin: 0; font-family: system-ui, sans-serif; }
