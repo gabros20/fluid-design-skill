@@ -11,6 +11,46 @@ metadata.
 
 ## [Unreleased]
 
+## [3.1.0] — 2026-12-18
+
+One token foundation: a project's DTCG token files are the source of its sizes, the same files its
+own token script reads for colour and motion. fluid-design generates the fluid sizes from them, and
+the script keeps the rest.
+
+### Added
+- **`fluid init` finds the token files.** `*.tokens.json` files in `tokens/`, `src/tokens/` or
+  `design-tokens/` that hold fluid size tokens become the `source`, and the config keeps no sizes.
+  `--tokens` takes a comma-separated list.
+- **`fluid add` writes into the DTCG source** when the config has one: the file holding that name,
+  else the first source, in the file's own units and layout. Only the edited token's lines change;
+  key order, alignment and one-line or multi-line style are kept.
+- **The min/max shape is read.** `$extensions.fluid.min` / `max` (the ends of a hand-written
+  `clamp()`) is read as phone = min, desktop = max. In `range` mode with the script's viewport widths
+  as `phone.width` and `frame.width`, the output is the script's `clamp()` character for character,
+  plus the fallback layers. `fluid check` notes the shape; `fluid migrate --write` on a version 3
+  project rewrites it to `$value` + `phone` without changing the CSS. `minVw` / `maxVw` in a token
+  must match the config.
+- The audit accepts `@supports (animation-timeline: …)` and anchor-positioning queries as guards
+  for svh, lvh, dvh and container units: every browser with those features has the units.
+
+### Fixed
+- **The generated JavaScript type-checks as written.** `fluid.js` and the zoom runtime carry JSDoc
+  types, so a project that type-checks JavaScript (`checkJs` under `strict`: Astro's strict preset
+  with `checkJs`, many Next apps) accepts them; before, `astro check` failed on seven implicit
+  `any`s. A new compile test runs `tsc` over the generated files.
+
+### Changed
+- `fluid.css` writes each fluid token once per band only when its value changes: in `range` mode,
+  where one `clamp()` serves every width, the desktop block now holds only `--fluid-k` and
+  `--fluid-screen` (about 40% smaller for a six-token scale). Computed sizes are unchanged.
+- The audit and `fluid check` skip folders named `vendor`, `.astro`, `.svelte-kit`,
+  `playwright-report` and `test-results`: third-party copies and generated output are not the
+  project's CSS.
+
+### Docs
+- `references/migration.md` §5: moving a project with its own token script onto fluid-design;
+  `references/tokens.md` §4 rewritten around DTCG files as the source.
+
 ## [3.0.0] — 2026-12-18
 
 A rebuild on measurements. A bench of every sizing approach in three engines (cost per resize, per
@@ -221,7 +261,9 @@ adopts the skill-template repository layout.
   browser floor per stack, bracket values in Tailwind utilities, `cn` accepting only classes that
   compile, and `generate --watch` on editors that replace the file.
 
-[Unreleased]: https://github.com/gabros20/fluid-design-skill/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/gabros20/fluid-design-skill/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/gabros20/fluid-design-skill/compare/v3.0.0...v3.1.0
+[3.0.0]: https://github.com/gabros20/fluid-design-skill/compare/v2.1.1...v3.0.0
 [2.1.1]: https://github.com/gabros20/fluid-design-skill/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/gabros20/fluid-design-skill/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/gabros20/fluid-design-skill/releases/tag/v2.0.0

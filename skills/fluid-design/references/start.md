@@ -80,7 +80,9 @@ fluid add space-section 160/72                 # anything else defaults to role 
 fluid add space-card 40/24/32                  # with a tablet frame: desktop/phone/tablet
 ```
 
-From a design-token export, point `source` at the DTCG file instead ([tokens.md](tokens.md) §4).
+A project with DTCG token files (`tokens/*.tokens.json`) keeps its sizes there: `fluid init` finds
+the files that hold fluid tokens and makes them the source, and `fluid add` writes into them
+([tokens.md](tokens.md) §4). A design-token export works the same way: point `source` at it.
 Name tokens by what they are for (`text-hero`, `space-section`), not by their size: the size changes
 per band, the name does not.
 

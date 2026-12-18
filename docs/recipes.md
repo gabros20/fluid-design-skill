@@ -58,6 +58,17 @@ Add the phone size to each size token as `"$extensions": { "fluid": { "phone": "
 
 `fluid generate --watch` regenerates when the file changes.
 
+## A project with its own token script
+
+> Use $fluid-design to take over the fluid sizes our scripts/tokens.ts writes from tokens/*.tokens.json, without changing the look.
+
+```bash
+npx fluid-design-cli@3 init --yes --mode range --frame 1440x900 --phone 360   # the script's widths
+npx fluid-design-cli@3 migrate --write   # min/max tokens become $value + phone; the CSS is the same
+```
+
+Then make the script skip tokens with `$extensions.fluid`, and import `fluid.css`.
+
 ## Grow to full HD, then stop
 
 ```json

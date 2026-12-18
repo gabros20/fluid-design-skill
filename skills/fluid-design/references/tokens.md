@@ -72,31 +72,50 @@ typical for a site.
 
 ## 4. DTCG files as the source
 
-Design-token JSON in the DTCG format (Figma variables export, Tokens Studio, Style Dictionary 4) can
-hold the sizes. Mark each fluid size with `$extensions.fluid`; `$value` is the desktop size:
+A project that keeps its design tokens in DTCG files (a `tokens/` folder, a Figma variables export,
+Tokens Studio, Style Dictionary 4) keeps its sizes there too: one source for colour, type, space
+and motion, with fluid-design generating the sizes and the project's own script the rest. Mark each
+fluid size with `$extensions.fluid`; `$value` is the desktop size, `phone` (and `tablet`) the others:
 
 ```json
 {
-  "text": {
+  "step": {
     "$type": "dimension",
-    "hero": { "$value": "120px", "$extensions": { "fluid": { "phone": "48px", "role": "display" } } },
-    "body": { "$value": { "value": 18, "unit": "px" }, "$extensions": { "fluid": { "phone": 16 } } }
+    "3": { "$value": { "value": 8.25, "unit": "rem" }, "$extensions": { "fluid": { "phone": { "value": 3.25, "unit": "rem" }, "role": "display" } } }
   },
   "space": {
-    "section": { "$type": "dimension", "$value": "10rem", "$extensions": { "fluid": { "phone": "72px", "tablet": "96px" } } }
+    "$type": "dimension",
+    "4": { "$value": { "value": 1, "unit": "rem" } },
+    "section": { "$value": "128px", "$extensions": { "fluid": { "phone": "48px", "tablet": "96px" } } }
   }
 }
 ```
 
 ```json
-"source": ["tokens/sizes.tokens.json"]
+"source": ["tokens/primitives.tokens.json"]
 ```
 
-The token's name is its path joined with `-` (`text-hero`). `px`, `rem` (against `rootFontSize`),
-plain numbers and the DTCG 2025 object form are read; `$type` may come from a group. The role defaults
-to `copy` for paths starting `text`, `font`, `type`, `step`, `fs` or `size`, else `space`. Tokens
-without `$extensions.fluid` are ignored, so a full design-token file can be the source. A name in both
-the file and `tokens` is an error. `fluid generate --watch` regenerates when the file changes.
+- **Names.** The token's path joined with `-`: `step.3` is `--step-3`, `space.section` is
+  `--space-section`. Name tokens however the project does; fluid-design does not rename them.
+- **Values.** `px`, `rem` (against `rootFontSize`), plain numbers and the DTCG 2025 object form;
+  `$type` may come from a group. The role defaults to `copy` for paths starting `text`, `font`,
+  `type`, `step`, `fs` or `size`, else `space`; set `role` for headings (`display`).
+- **Ownership.** Tokens without `$extensions.fluid` (colours, fixed spacing, radii, durations) are
+  not read, so the whole token file can be the source. The project's own token script must skip the
+  tokens that carry `$extensions.fluid`, or both would define them.
+- **Setup.** `fluid init` finds `*.tokens.json` files that hold fluid tokens in `tokens/`,
+  `src/tokens/` or `design-tokens/` and uses them, with no sizes in the config. `fluid add` then
+  writes into the file (the one holding that name, else the first source), in the file's own units
+  and layout, changing only that token's lines. `fluid generate --watch` regenerates on a save.
+- **A name in both** the file and the config's `tokens` is an error.
+
+**The min/max shape.** A hand-written token script often writes a fluid size as the ends of a
+`clamp()`: `"$extensions": { "fluid": { "min": …, "max": … } }`. That is the same two points (min at
+the phone width, max at the frame width), so fluid-design reads it as phone = min, desktop = max and
+ignores `$value`. With `phone.width` and `frame.width` set to the script's two viewport widths and
+`range` mode, the generated `clamp()` is the script's, character for character. `fluid check` notes
+the shape and `fluid migrate --write` rewrites it to `$value` + `phone` without changing the CSS.
+`minVw` / `maxVw` in a token must equal the config's widths: the config owns them.
 
 ## 5. Sizes in JavaScript
 

@@ -92,6 +92,11 @@ as the validator), and `assets/fluid.config.schema.json` is its JSON Schema.
 Exit 2 is a usage or config error: an invalid config, an unknown flag value, a missing argument.
 Config errors name the field and suggest the nearest valid name.
 
+The files the CLI writes besides its output folder: `init` writes `fluid.config.json` and adds a
+`fluid` script to `package.json`; `add` writes the token into the DTCG source when the config has
+one, else into the config; `migrate --write` rewrites the config (a v2 project) or the DTCG sources'
+min/max tokens (a v3 project). DTCG edits change only the edited tokens' lines.
+
 ## 6. What other skills may rely on
 
 The scroll-animation pack and other motion code may rely on exactly this:

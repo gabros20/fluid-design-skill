@@ -44,8 +44,12 @@ npx fluid-design-cli@3 add text-body 18/16
 npx fluid-design-cli@3 add space-section 160/72
 ```
 
-Or point `source` at a DTCG design-token export (Figma variables, Tokens Studio) with the phone size
-in `$extensions.fluid` ([tokens.md](../skills/fluid-design/references/tokens.md) §4). Reading the
+A project with DTCG token files keeps its sizes there instead: `fluid init` finds
+`tokens/*.tokens.json` files that hold fluid tokens and makes them the source, and `fluid add`
+writes into them (`$value` the desktop size, `$extensions.fluid.phone` the phone size). A project
+whose own script already writes `clamp()` sizes from those files moves them onto fluid-design
+without a visual change ([migration.md](../skills/fluid-design/references/migration.md) §5,
+[tokens.md](../skills/fluid-design/references/tokens.md) §4). Reading the
 frame and sizes off Figma: [frame.md](../skills/fluid-design/references/frame.md).
 
 ## 3. Use the tokens

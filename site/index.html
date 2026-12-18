@@ -628,9 +628,10 @@
 <section id="tokens">
   <h2><svg class="lu" aria-hidden="true"><use href="#lu-ruler"/></svg>Tokens: the sizes as drawn</h2>
   <p>Every size in the design becomes a named token with its desktop and phone value, in drawn px.
-  <code>fluid add</code> writes one, or the tokens come from a DTCG export of Figma variables. The
-  generated <code>fluid.css</code> turns each into a custom property; components read it and never
-  restate a size.</p>
+  <code>fluid add</code> writes one. A project with DTCG token files keeps its sizes there, next to
+  its colours: <code>fluid init</code> finds them, <code>fluid add</code> writes into them, and the
+  project's own token script keeps everything else. The generated <code>fluid.css</code> turns each
+  size into a custom property; components read it and never restate a size.</p>
   <div class="split">
     <div class="side"><h3><svg class="lu" aria-hidden="true"><use href="#lu-braces"/></svg>fluid.config.json</h3>
       <div class="term hs" tabindex="0">"tokens": {

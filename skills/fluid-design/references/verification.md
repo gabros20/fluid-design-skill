@@ -22,7 +22,8 @@ fluid audit src --json            # every finding with its rule, file and line
 ```
 
 Run `fluid check` in CI next to the build. The audit reads CSS, SCSS and the `<style>` blocks of
-`.astro`, `.vue`, `.svelte` and `.html` files, and skips the generated folder. Errors fail the
+`.astro`, `.vue`, `.svelte` and `.html` files, and skips the generated folder, dependencies, build
+and test output, and folders named `vendor` (third-party copies are not the project's CSS). Errors fail the
 check; warnings are listed by `fluid audit` with each rule's reason and fix ([fallbacks.md](fallbacks.md)
 §2 for the fallback rules, [fit.md](fit.md) for the viewport and sticky ones).
 

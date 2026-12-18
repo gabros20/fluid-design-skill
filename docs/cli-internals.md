@@ -26,7 +26,7 @@ skills/fluid-design/
     audit.mjs               the source rules (each with level, reason, fix)
     css-scan.mjs            declarations with file, line and enclosing at-rules, from CSS, SCSS and <style> blocks
     migrate.mjs             v2 config and settings to v3, unit rewrites
-    skip-dirs.mjs           folders every scan skips (node_modules, build output, agent and skill folders)
+    skip-dirs.mjs           folders every scan skips (node_modules, vendor, build and test output, agent and skill folders)
   assets/
     fluid.config.json       GENERATED: the example config
     fluid.config.schema.json GENERATED

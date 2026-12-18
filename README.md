@@ -50,8 +50,10 @@ space-section  space    160    135.2  85%
 ## How it works
 
 - **Tokens.** Every size is a named token with its drawn desktop and phone value (and a tablet
-  value if there is a tablet frame). `fluid add` writes one; a DTCG export from Figma variables or
-  Tokens Studio can be the source instead.
+  value if there is a tablet frame). `fluid add` writes one. A project with DTCG token files
+  (`tokens/*.tokens.json`, a Figma variables or Tokens Studio export) keeps its sizes there:
+  `fluid init` finds them, `fluid add` writes into them, and the project's own token script keeps
+  colours and motion. One source, two generators that never define the same property.
 - **Roles.** `space` follows the window exactly. `display` and `copy` shrink less below the frame,
   so headlines and body text stay readable on a 1280 laptop.
 - **Modes.** `frame` (the default): the frame's proportions, exact at its width. `range`: a linear

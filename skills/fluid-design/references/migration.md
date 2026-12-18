@@ -1,7 +1,7 @@
 # Migration: from fluid-design 2, and from hand-written sizes
 
-Purpose: Moving a fluid-design 2 project to 3 with `fluid migrate`, and converting a site whose sizes are hand-written (px, rem, clamp(), vw) onto tokens.
-Read when: `fluid check` says the config is not version 3, the project uses `--fluid`, `--fluid-display` or other v2 units, or an existing site is being converted.
+Purpose: Moving a fluid-design 2 project to 3 with `fluid migrate`, moving a project's own token pipeline onto fluid-design, and converting a site whose sizes are hand-written (px, rem, clamp(), vw) onto tokens.
+Read when: `fluid check` says the config is not version 3 or notes min/max tokens, the project uses `--fluid`, `--fluid-display` or other v2 units, it has its own script that writes fluid sizes from token files, or an existing site is being converted.
 Skip when: A new project ([start.md](start.md)).
 Inputs: The project, its old config if any, its stylesheets.
 Produces: A version 3 config, the unit uses rewritten or listed, and a plan for the rest.
@@ -12,6 +12,7 @@ Produces: A version 3 config, the unit uses rewritten or listed, and a plan for 
 - [2. fluid migrate](#2-fluid-migrate)
 - [3. After the migration](#3-after-the-migration)
 - [4. Converting hand-written sizes](#4-converting-hand-written-sizes)
+- [5. A project with its own token script](#5-a-project-with-its-own-token-script)
 
 ## 1. What changed in 3
 
@@ -66,3 +67,25 @@ For a site that has no fluid-design yet:
    size it was aiming at.
 5. Leave borders, hairlines and focus rings in px.
 6. After each route, `fluid check` and a look at the windows in [verification.md](verification.md) §3.
+
+## 5. A project with its own token script
+
+A project that already turns DTCG files into CSS (a `scripts/tokens.ts`, Style Dictionary) keeps
+its files and its script; fluid-design takes over the fluid sizes only:
+
+1. `fluid init --mode range --frame <W>x<H> --phone <w>` with the script's two viewport widths as
+   the frame and phone widths (the frame height only matters for the height arm). `init` finds the
+   token files and makes them the source. `range` reproduces the script's `clamp()` exactly; check
+   it with a diff of the two outputs before switching anything.
+2. `fluid migrate --write` rewrites `min` / `max` tokens to `$value` + `phone`
+   ([tokens.md](tokens.md) §4). The CSS does not change.
+3. The script skips every token with `$extensions.fluid` and keeps everything else: colours,
+   themes, contrast checks, fixed sizes, motion.
+4. Import `fluid.css` where the script's CSS was imported. Component CSS keeps its `var()` names.
+5. Run `fluid check` next to the script's own check in CI.
+
+Two things to fix in the script's CSS on the way, both from [fallbacks.md](fallbacks.md): custom
+properties on `:root` need no `@layer` (a browser without `@layer` drops the whole block, every
+colour with it), and a `clamp()` written into a custom property needs a plain value before it behind
+`@supports` (fluid.css does this for the sizes it now owns).
+

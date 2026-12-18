@@ -23,6 +23,7 @@ Produces: CSS whose every new feature has a working older path, and a tested cla
 | A custom property with an earlier one: `--h: 100vh; --h: 100svh;` | the second wins at parse time, same collapse | **collapses** |
 | `var(--h, 100vh)` | the fallback is used only when `--h` is undefined, not when its value is invalid | **collapses** |
 | Inside `@supports (height: 1svh) { … }` | the block is skipped, earlier values stay | works |
+| Inside `@supports (animation-timeline: view()) { … }` (or anchor positioning) | every browser with the feature has svh, lvh, dvh and container units, so the block may use them; the audit accepts it as a guard | works |
 | `@container (…) { … }` | the at-rule is dropped, the base styles stay | works |
 | `@property` | the property is unregistered; tokens still work, as text | works |
 | `@layer` (Safari before 15.4) | every rule inside a layer is dropped | **breaks**: keep sizing CSS out of layers, or accept the floor |

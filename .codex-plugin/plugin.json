@@ -1,6 +1,6 @@
 {
   "name": "fluid-design-skill",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Size a website from its design file: frame, phone and tablet sizes become tokens that render the site as a proportional copy of the Figma frame, with one-screen heroes and pinned scenes that fit any window height, and CSS fallbacks that hold in old browsers. For plain HTML, Astro and Next.js in CSS, Sass, CSS Modules or Tailwind 4, with a CLI that checks and verifies in real browsers.",
   "author": {
     "name": "gabros20",

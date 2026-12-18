@@ -73,7 +73,7 @@ Read the framework reference, then the styling reference, then the task.
 | Starting: inspect, decide, initialise, enter sizes | [start.md](references/start.md) |
 | Frame, range or static; why a laptop shows 85%; the maths | [modes.md](references/modes.md) |
 | Reading frame and sizes off Figma; `growUntil`; tablet; damping | [frame.md](references/frame.md) |
-| Naming tokens, one-off numbers (`--fluid-k`), DTCG files, sizes in JS | [tokens.md](references/tokens.md) |
+| Naming tokens, one-off numbers (`--fluid-k`), DTCG token files as the source, sizes in JS | [tokens.md](references/tokens.md) |
 | A hero or pinned scene that must fit one screen; svh/lvh/dvh; sticky and overflow | [fit.md](references/fit.md) |
 | Sections, the page container, grids, full bleed, container queries | [layout.md](references/layout.md) |
 | Images, SVG, video, `sizes` on a proportional page | [media.md](references/media.md) |
@@ -81,7 +81,7 @@ Read the framework reference, then the styling reference, then the task.
 | Reader font size, browser zoom, `zoom: true`, WCAG 1.4.4 and 1.4.10 | [accessibility.md](references/accessibility.md) |
 | What each pattern costs; resize, scroll and animation | [performance.md](references/performance.md) |
 | Gates, `fluid verify`, windows to check, a change that does not show up | [verification.md](references/verification.md) |
-| A fluid-design 2 project, or a site with hand-written sizes | [migration.md](references/migration.md) |
+| A fluid-design 2 project, a project whose own token script writes fluid sizes, or a site with hand-written sizes | [migration.md](references/migration.md) |
 | An exact property, file, export or command | [contract.md](references/contract.md) |
 | Every config field and default | [config.md](references/config.md) (generated) |
 | Where a number or rule comes from | [SOURCES.md](references/SOURCES.md) |
