@@ -1,6 +1,6 @@
 # Browser zoom: the measurements
 
-The measurement record behind `skills/fluid-design/references/fluid-scale.md` §12 (Browser zoom) and
+The measurement record behind `skills/fluid-design/references/accessibility.md` (browser zoom) and
 `assets/runtime/fluid-zoom.js`. The skill keeps the rules; this file keeps the numbers they came
 from. Moved out of `fluid-scale.md` in the September 2026 docs pass (FIX-PLAN S5).
 

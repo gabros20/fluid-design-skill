@@ -8,50 +8,53 @@ users and binary users at once.
 
 ## Ownership boundary
 
-`fluid-design` owns making a page the right size: the viewport-fluid scale (`--fluid`, 1px at the
-design artboard, from the tighter viewport axis), its bands, type roles and the `ui` unit, the
-structure/settings split, limits and scopes, the page container, the generated output per stack
-(Tailwind v4, CSS, SCSS, StyleX), media sizing, iOS/Safari viewport and render behaviour, browser
-zoom, and the verification of all of it.
+`fluid-design` owns making a page the right size: the size tokens read off the design frame (frame,
+range and static modes), the height arm (`data-fluid-fit`), the fallback layers of the generated
+CSS, the output per framework (HTML, Astro, Next.js) and styling (CSS, Sass, CSS Modules, Tailwind
+4), media sizing, mobile viewport units, reader font size and browser zoom, the source audit, and
+the verification of all of it.
 
-It does not own animation: never add motion to this pack. What it does publish for motion code is
-listed in `skills/fluid-design/references/contract.md` §7: the desktop breakpoint (`DESKTOP_QUERY`
-in the generated `fluid.ts`), `--fluid-header-h`, `fluidPx()`, and the `translate` property
-convention. Generic breakpoint-and-`clamp()` responsive work, colour systems and component
-libraries are out of scope too.
+It does not own animation: never add motion to this pack, and never let `fluid.css` write
+`transform`, `translate`, `scale`, `opacity`, `overflow` or `will-change` (the scroll-animation pack
+and other motion code own them). What motion code may rely on is listed in
+`skills/fluid-design/references/contract.md` §6. Colour systems and component libraries are out of
+scope too.
 
 ## Layout: runtime vs repository tooling
 
 | Path | What | Ships in |
 |---|---|---|
-| `skills/fluid-design/` | the runtime pack: `SKILL.md` (the router), `references/`, `agents/openai.yaml`, `assets/` (example config, generated reference output per stack, runtime scripts), `bin/fluid`, `scripts/{cli,tools,lib}` | `install.sh`, `npx skills add`, npm (`package.json` `files`), the binaries |
-| `scripts/dev/` | `generate-fluid.mjs` (regenerates everything derived from `spec.mjs`), `build-bin.mjs` + `bin-entry.mjs` (standalone binaries into `dist/`) | nothing |
+| `skills/fluid-design/` | the runtime pack: `SKILL.md` (the router), `references/`, `agents/openai.yaml`, `assets/` (example config, schema, generated output per styling, the zoom runtime), `bin/fluid`, `scripts/{cli,lib}` | `install.sh`, `npx skills add`, npm (`package.json` `files`), the binaries |
+| `scripts/dev/` | `generate-fluid.mjs` (regenerates everything derived from `spec.mjs` and checks the invariants), `build-bin.mjs` + `bin-entry.mjs` (standalone binaries into `dist/`) | nothing |
 | `scripts/` | the skill-family gate: `check-sync`, `lint-skill`, `count-skill-tokens`, `init`, `test-init` | nothing |
-| `tests/` | the CLI, engine, Tailwind, SCSS, zoom and performance suites, `fixtures/` (configs, audit rule pairs), the frozen v1 maths for parity | nothing |
+| `tests/` | `unit/`, `compile.test.mjs`, `browser/` (verify, fallback, scroll-animation compat), `stacks/` (HTML, Astro, Next fixtures), `bench/`, `zoom-detect.mjs`, `fixtures/configs/` | nothing |
 | `evals/` | activation, traversal, output (with `evals.json` + `grade.mjs`) and compression-ablation fixtures | nothing |
-| `examples/` | two integration builds: `pizza-next` (Next + Tailwind + Motion), `pizza-vite-gsap` (Vite + SCSS + GSAP) | nothing |
 | `docs/` | installation, usage (the by-hand guide), recipes, CLI internals, `designs/`, `research/` | nothing |
 | `site/`, `remotion/` | the visual guide and its video | nothing |
 | `install.sh` · `install-cli.sh` · `install-cli.ps1` | install the skill · install the binary | — |
 
 ## Invariants
 
-- **Never hand-edit a generated file.** Every structure key and setting, with its default, lives in
-  `skills/fluid-design/scripts/lib/spec.mjs`. `assets/fluid.config*.json`, `assets/styles/**`,
-  `scripts/lib/emit/runtime-assets.mjs` and `references/config.md` (under `skills/fluid-design/`)
-  are written by `node scripts/dev/generate-fluid.mjs` (`npm run generate`). The same holds in the
-  examples: their `src/styles/fluid/` folders come from `fluid generate`.
-- **Run `node scripts/dev/generate-fluid.mjs --check` after any engine, spec or runtime change.**
-  It fails when a generated file is stale, a fixture config breaks an invariant, v1 parity breaks,
-  or `package.json` disagrees with `SKILL_VERSION`. `npm test` runs it.
+- **Never hand-edit a generated file.** Every config field, with its default, lives in
+  `skills/fluid-design/scripts/lib/spec.mjs`; every size formula in `scripts/lib/model.mjs`.
+  `assets/fluid.config*.json`, `assets/output/**`, `scripts/lib/emit/runtime-assets.mjs` and
+  `references/config.md` (under `skills/fluid-design/`) are written by
+  `node scripts/dev/generate-fluid.mjs` (`npm run generate`). The stack fixtures' generated folders
+  come from `fluid generate`.
+- **Run `node scripts/dev/generate-fluid.mjs --check` after any model, spec, emitter or runtime
+  change.** It fails when a generated file is stale, a config breaks an invariant (exact at the
+  frame and phone, held past `growUntil`, fit never larger, no motion or overflow property, no
+  unguarded unit), or `package.json` disagrees with `SKILL_VERSION`. `npm test` runs it.
+- **Fallbacks are part of the output.** A new unit or function in `fluid.css` goes behind `@supports`
+  with a plain value before it; the audit run inside `--check` enforces it, and
+  `tests/browser/fallback.test.mjs` proves it in three engines.
 - **Versions agree.** `package.json`, `.codex-plugin/plugin.json`, `SKILL_VERSION` in `spec.mjs`
   and the newest released `CHANGELOG.md` heading (`## [x.y.z] — YYYY-MM-DD`) carry the same
   version. `generate-fluid.mjs --check` enforces the first and third, `scripts/check-sync` the
   second and fourth, `release.yml` the tag against the first two. No version in `SKILL.md`.
 - **The runtime pack is self-contained.** Nothing under `skills/fluid-design/` imports from
-  `scripts/`, `tests/`, `evals/` or `examples/`, and no link in `SKILL.md` or a reference escapes
-  the skill root. Repository-only features (the audit self-test) find their files from the
-  repository and exit 2 with a clear message in an installed skill.
+  `scripts/`, `tests/` or `evals/`, and no link in `SKILL.md` or a reference escapes the skill
+  root.
 - **`SKILL.md` is the router.** Frontmatter is `name` and `description` only. Every reference is
   linked directly from it and opens with `Purpose`, `Read when`, `Skip when`, `Inputs`,
   `Produces`, with an early `## Contents` past 100 lines. Put conditional depth in the smallest
@@ -65,9 +68,12 @@ libraries are out of scope too.
 ## Validation
 
 ```bash
-npm test                  # the code: generate --check, CLI, audit self-test, zoom-detect
+npm test                  # generate --check with the invariants, unit tests, zoom-detect
 npm run verify            # scripts/check-sync (the skill-family gate), then npm test
-npm run test:browsers     # the three-browser suites, run from the examples (needs their node_modules)
+npm run test:compile      # Sass and Tailwind compiles
+npm run test:browser      # verify, fallback and scroll-animation compat in Chromium, Firefox, WebKit
+npm run test:stacks       # HTML, Astro and Next fixtures built and verified
+npm run bench             # the cost table in references/performance.md
 node scripts/dev/build-bin.mjs --target host --smoke   # needs bun
 scripts/count-skill-tokens
 ```

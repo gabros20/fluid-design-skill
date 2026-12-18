@@ -1,231 +1,155 @@
 # Fluid Design
 
-**Viewport-fluid layouts that scale as one drawing.**
+**Size a website from its design frame, with CSS that holds in every browser.**
 
-Your designer draws the page on a design frame (an artboard) in Figma, Sketch or Penpot, say
-1440×900 for desktop and 390 wide for phones. A normal build matches that frame and drifts on every
-other window: cramped at 1280, lost in margin at 2560, cut off on a short laptop. `fluid-design`
-writes every size as drawn (`120`, not a converted `7.5rem`) times one unit, so the page is a
-proportional copy of the design at every window size.
+Your designer draws the page on a frame in Figma, say 1680×1050 for desktop and 390 wide for
+phones. A normal build matches that frame and drifts everywhere else: too big on a 1420 laptop,
+cut off on a short window, lost on a 2560 screen. `fluid-design` turns the sizes the designer
+used (`120/48` for a headline: desktop/phone px) into CSS custom properties. On desktop the page is
+a proportional copy of the frame, exact at its width. Type shrinks more gently than the layout, and
+nothing grows past the frame. On phones each size moves around its drawn value. Browsers too old
+for the maths get the drawn sizes per band instead of a collapsed page.
 
-It ships three ways, all running the same `fluid` CLI and generating the same files: an **agent
-skill** (Claude Code, Codex, Cursor and other Agent Skills clients), the **npm package**
-`fluid-design-cli`, and a **standalone binary** for projects without Node. It generates for
-**Tailwind v4, plain CSS (and CSS Modules), SCSS and StyleX**.
-
-> **Tested on Next.js only, for now.** The scale was built and tuned on a production Next.js (App
-> Router) + Tailwind v4 site. The other stacks and frameworks (Vite, Astro, plain HTML; CSS, SCSS,
-> StyleX) generate correctly and pass the pack's own tests and examples, but no production site
-> runs on them yet. Expect rough edges there, and please report them.
+It ships three ways, all running the same `fluid` CLI: an **agent skill** (Claude Code, Codex,
+Cursor and other Agent Skills clients), the npm package **`fluid-design-cli`**, and a
+**standalone binary** for projects without Node. It writes for **HTML, Astro and Next.js**, styled
+with **CSS, Sass, CSS Modules or Tailwind 4**.
 
 [![npm](https://img.shields.io/npm/v/fluid-design-cli.svg)](https://www.npmjs.com/package/fluid-design-cli)
-[![Tested on Next.js](https://img.shields.io/badge/tested%20on-Next.js-black.svg)](#fluid-design)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Visual guide:** [fluid-design-skill.vercel.app](https://fluid-design-skill.vercel.app) ·
 **Source:** [github.com/gabros20/fluid-design-skill](https://github.com/gabros20/fluid-design-skill)
 
-## How it works, in 60 seconds
+## Quick start
 
-- **The unit.** `--fluid` is 1px when the window is the size of the design frame, and grows or
-  shrinks with the window. On desktop it follows whichever window axis is tighter
-  (`min(width / frame width, height / frame height)`), so a section drawn as tall as the frame
-  always fits the screen. You write `fluid-py-120`; the browser does the maths.
-- **Bands.** A band is a range of window sizes with its own design: **phone** (portrait), **tablet**
-  (600px and wider), **landscape** (a phone on its side, 500px tall or less) and **desktop** (1024px
-  and wider). Each band scales its own frame, so nothing is redrawn per breakpoint.
-- **Type roles.** A type role is a size curve that shrinks more gently than the layout: `display`
-  for headlines, `copy` for body text and labels. Add your own (`caption`) in the config.
-- **`ui`.** A unit for the header, nav and footer: it follows the width and never shrinks for a
-  short window, so the nav stays usable on a 1440×700 laptop.
-- **Limits.** Stop part of the page scaling past (or below) a window width.
-- **Browser zoom.** Viewport units ignore Cmd/Ctrl +. A small runtime measures the zoom so text
-  still zooms (WCAG 1.4.4), under a strict CSP too.
+```bash
+npx fluid-design-cli@3 init                                  # frame, phone, mode: asks, or --yes
+npx fluid-design-cli@3 add text-hero 120/48 --role display   # one per size in the design
+```
 
-Two kinds of configuration, and one rule for which is which:
+```css
+h1       { font-size: var(--text-hero); }
+.section { padding-block: var(--space-section); padding-inline: var(--fluid-gutter); }
+.icon    { width: calc(24 * var(--fluid-k)); }   /* one drawn px, for a number that is not a token */
+```
 
-| | What it is | Where | To change it |
-|---|---|---|---|
-| **Structure** | which CSS rules exist: bands and breakpoints, type role names, prefix, stack, output folder | `fluid.config.json` (about a dozen lines) | edit, then `fluid generate` |
-| **Settings** | numbers inside those rules: frame sizes, scale min and max, damping, container, header | CSS variables in your own `:root` | edit; applies live |
+Then see what any window gets:
 
-Every option lives in exactly one of the two, so you never edit both for one change. Changing a
-number in `:root` never needs the JSON or a regenerate; only a breakpoint, a band switched on or off,
-a new type role, the `ui` or `zoom` switch, Tailwind options, the prefix, the stack or the
-output folder goes through `fluid.config.json`.
+```text
+$ npx fluid-design-cli@3 explain 1420x888
+1420×888
+band desktop · frame mode · one drawn px = 0.845px
+
+token          role     drawn  px     % of drawn
+text-hero      display  120    108.5  90%
+text-body      copy     18     17.1   95%
+space-section  space    160    135.2  85%
+```
+
+## How it works
+
+- **Tokens.** Every size is a named token with its drawn desktop and phone value (and a tablet
+  value if there is a tablet frame). `fluid add` writes one; a DTCG export from Figma variables or
+  Tokens Studio can be the source instead.
+- **Roles.** `space` follows the window exactly. `display` and `copy` shrink less below the frame,
+  so headlines and body text stay readable on a 1280 laptop.
+- **Modes.** `frame` (the default): the frame's proportions, exact at its width. `range`: a linear
+  clamp between the phone and frame widths. `static`: rem values per band, for component systems.
+  The token names stay the same, so you can switch modes without touching the CSS.
+- **Where growth stops.** At the frame (`growUntil: "frame"`), at a set width (`1920`), or never.
+- **The height arm.** `data-fluid-fit` on a hero or a pinned scene's stage makes everything inside
+  it fit the window's height too, so a section drawn one screen tall stays one screen on a
+  1440×760 window. The rest of the page follows the width only, so resizing the height, for example
+  when iOS hides its toolbar, re-lays out nothing else.
+- **Fallbacks.** `fluid.css` is layered: plain rem sizes, then the fluid sizes inside
+  `@supports (width: min(1px, 1vw))`, then `svh` inside `@supports (height: 1svh)`. A browser
+  without a feature keeps the layer before it. `fluid audit` holds your own CSS to the same rule.
+- **Reader settings.** Sizes are in rem, so a larger default font size still applies. With
+  `"zoom": true`, a small head script lets text grow with browser zoom (WCAG 1.4.4), under a strict
+  CSP too.
+
+The whole setup is `fluid.config.json`: the frames, the mode, the tokens, the output. Edit it,
+run `fluid generate`, commit the generated folder.
 
 ## Install
 
 | You are | Install | Then |
 |---|---|---|
 | **Using an agent** (Claude Code, Codex, Cursor…) | `npx skills add gabros20/fluid-design-skill`, or from a clone `./install.sh claude` (also `codex`, `agents`, `cursor`, `antigravity`, `opencode`, `grok`, `hermes`, `all`) | ask for what you want |
-| **In a Node project** (Next, Vite, Astro, Remix, SvelteKit…) | nothing | `npx fluid-design-cli@2 init` |
+| **In a Node project** | nothing | `npx fluid-design-cli@3 init` |
 | **Without Node** (Rails, Django, Laravel, Phoenix, Hugo, plain HTML) | `curl -fsSL https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/install-cli.sh \| sh` (Windows: `irm https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/install-cli.ps1 \| iex`) | `fluid init` |
 
 The npm package needs Node 20 or newer. The binary installers check the download against the
-release's `SHA256SUMS`. `fluid verify` and `fluid explain --url` drive a real browser through
-Playwright, so they need Node; the binary prints the `npx` command for them. Pinning, upgrades and
-removal: [docs/installation.md](docs/installation.md).
+release's `SHA256SUMS`. `fluid verify` drives real browsers through Playwright, so it needs Node;
+the binary prints the `npx` command for it. Pinning, upgrades and removal:
+[docs/installation.md](docs/installation.md).
 
 With an agent, describe the outcome:
 
 ```text
-Use $fluid-design to make this landing page match our Figma frames at every window size.
-Use $fluid-design to convert this Tailwind site to fluid scaling, route by route.
+Use $fluid-design to size this Astro site from our 1680x1050 Figma frame and 390 phone frame.
+Use $fluid-design to make the hero exactly one screen on short laptop windows.
+Use $fluid-design to find out why our sections collapse on old iPads and fix the fallbacks.
 ```
 
 (`$fluid-design` is Codex's form; use `/fluid-design`, an `@` mention or plain words elsewhere.)
-The skill reads the frame sizes off your design, settles a short preflight, records its decisions
-in `fluid.config.json` and a `FLUID.md` log, converts section by section and verifies at a matrix
-of window sizes.
 
-## Quick start (by hand)
+## Per stack
 
-```bash
-npx fluid-design-cli@2 init      # asks about 10 questions; Enter keeps each default
-```
-
-`init` writes:
-
-- `fluid.config.json`, with `$schema` pointing at the published schema, so your editor completes
-  and validates it;
-- the generated folder (default `src/styles/fluid/`), which you commit and never edit;
-- one `@import` in your global stylesheet, and your frame sizes as settings in its `:root`;
-- a `fluid` script in `package.json` (`"fluid": "npx fluid-design-cli@2"`), so the whole team and
-  CI can run the CLI without installing anything.
-
-```css
-@import 'tailwindcss';
-@import '../styles/fluid/fluid.css';
-
-:root {
-  --fluid-desktop-base-width: 1600;   /* your desktop frame */
-  --fluid-desktop-base-height: 1000;
-}
-```
-
-Then add the zoom script it prints (Next: `<FluidHead />` in `<head>`; Vite: `fluidPlugin()`;
-anything else: `runtime/zoom.classic.js` as the first script in `<head>`) and check the setup:
-
-```bash
-npm run fluid -- check            # config, generated files, settings, source rules; use it in CI
-npm run fluid -- explain 390x844  # every unit at a window size, and where each value came from
-```
-
-Every question is also a flag: `fluid init --yes --desktop 1600x1000 --phone 402`.
-
-## Which class for what (Tailwind v4)
-
-Write the number as drawn: `fluid-py-120` is 120px at the design frame's size.
-
-| You are sizing | Use | Example |
+| | Import | Write |
 |---|---|---|
-| spacing, sizes, positions | `fluid-p-*`, `fluid-w-*`, `fluid-gap-*`, `fluid-top-*`… | `fluid-py-120` |
-| headlines | `fluid-display-*` (size/line height) | `fluid-display-64/72` |
-| body text, labels, button text | `fluid-copy-*` | `fluid-copy-16/24` |
-| a button, chip or icon around role text | `fluid-copy-h-*`, `-w-*`, `-size-*`, `-p-*`, `-px-*`, `-py-*`, `-gap-*` (any role) | `fluid-copy-h-56 fluid-copy-px-24` |
-| text inside a box that scales with the layout | `fluid-text-*` | `fluid-text-18/24` |
-| the header, nav and footer | `fluid-ui-*` (`text`, `h`, `px`, `gap`…) | `fluid-ui-h-48` |
-| the page wrapper, once per section | `fluid-container` | |
-| a strip that reaches the window edges but stays aligned with the container | `fluid-bleed-x` | a carousel track |
-| one band below desktop | `fluid-phone:`, `fluid-tablet:`, `fluid-landscape:` (desktop is `lg:`) | `fluid-tablet:fluid-px-32` |
-| part of the page that stops scaling | `fluid-grow-until-*`, `fluid-shrink-until-*`, `fluid-ui-grow-until-*`, `fluid-off` | `fluid-grow-until-1680` |
+| **HTML** | `<link rel="stylesheet" href="fluid/fluid.css">` | `var(--text-hero)` |
+| **Astro** | `import '../styles/fluid/fluid.css'` in the layout; `<FluidHead />` first in `<head>` with zoom | `var()` in scoped styles; Sass: `@use '../styles/fluid'` then `fluid.token(text-hero)` |
+| **Next.js** | `@import "../src/styles/fluid/tailwind.css"` after `@import "tailwindcss"`, or `fluid.css` in the root layout; `<FluidHead nonce={…} />` with zoom | Tailwind: `text-hero py-section px-fluid-gutter min-h-fluid-screen`, `fluid-desktop:grid-cols-3`; CSS Modules: `var(--fluid-text-hero)` (Tailwind projects get the `fluid-` prefix) |
 
-A button keeps its proportion to its label when both use the same role:
-
-```html
-<a class="fluid-copy-14/20 fluid-copy-h-56 fluid-copy-px-24 inline-flex items-center">Book a table</a>
-```
-
-`fluid audit src` finds hand-written values such as `h-[calc(56*var(--fluid-copy))]` and names the
-utility that replaces them (`fluid-copy-h-56`).
-
-The other stacks spell the same thing: `calc(120 * var(--fluid))` in CSS, `fd.fluid(120)` and
-`fd.fluid-copy(56)` in SCSS, `fluid(120)` and `fluidCopy(56)` in StyleX. Border widths, `em`
-letter-spacing and text measures stay off the scale on purpose. The full guide per stack is
-[docs/usage.md](docs/usage.md).
-
-## Tuning
-
-Settings are CSS variables with defaults. Set the ones you change in your own `:root`; they apply
-live, with no regenerate. `fluid settings` lists all 43 with their defaults and what each does.
-
-```css
-:root {
-  --fluid-desktop-container-padding: 108;  /* wider page gutters, on every section at once */
-  --fluid-phone-scale-min: 0.8;            /* the smallest phones stop shrinking here */
-}
-```
-
-**The defaults are fallbacks.** Read the real numbers off the design first: frame widths
-(`--fluid-desktop-base-width` / `-base-height`, `--fluid-phone-base-width`: a design on iPhone 16 Pro
-frames is 402 wide, not the default 390), the content box's widest size
-(`--fluid-desktop-container-width`) and the side margin (`--fluid-desktop-container-padding`). A
-wrong frame size raises no error; the page is just the wrong size everywhere (numbers from a 1680
-frame on a 1440 base render 17% too big).
-
-**Follow the height, or only the width.** On desktop the unit also watches the window's height, so
-a section drawn 900 tall always fits one screen. Turn that off with `--fluid-desktop-fit-height: 0`
-and the page follows the width only: a short laptop shows the design at full size and scrolls more,
-and a wide, short monitor fills its width instead of shrinking to the height with empty side
-margins. Keep it on when sections are designed to fill one screen (a hero, a pinned scroll scene).
-Turn it off for pages where nothing has to fit one screen. Phones, tablets and landscape always
-follow the width only. Height never squashes text: it scales the font size and the line height by
-the same number, so cramped lines have another cause (a stale stylesheet is the usual one).
-
-**Tablet and landscape run full width by default**, with a 32px gutter, because most designs have no
-frame for them, and the phone design held to a narrow column reads as a phone floating on a big
-screen. To keep the column, set
-`--fluid-tablet-container-width: 560; --fluid-tablet-container-padding: 24;` (and the same for
-`landscape`). Keep `--fluid-tablet-scale-min` equal to `--fluid-phone-scale-max` (both 1.1 by
-default) so nothing jumps at the 600px switch. The container gutter never drops below the
-safe-area inset, so a phone on its side under `viewport-fit=cover` keeps content clear of the notch.
+`fluid init` detects the framework and styling from `package.json` and prints the import for your
+project. Every stack is built and checked in Chromium, Firefox and WebKit by the test suite
+(`tests/stacks/`).
 
 ## The CLI
 
 | Command | Does |
 |---|---|
-| `fluid init` | set up: config, generated folder, import, settings, npm script |
-| `fluid generate [--watch]` | rewrite the generated folder after a structure change |
-| `fluid check` | the CI gate: config, generated files, settings lint, source rules |
-| `fluid settings [--json]` | every setting with its default |
-| `fluid explain 390x844` | every unit at a window size and where each value came from; `--url` reads the live page |
-| `fluid verify <url>` | a matrix of window sizes and a real browser-zoom row (Playwright) |
-| `fluid migrate --write` | convert a v1 config |
-| `fluid calc`, `fluid audit` | the maths without a browser; the full static source scan (`check` runs part of it) |
+| `fluid init` | write `fluid.config.json` and generate; adds a `fluid` script to `package.json` |
+| `fluid add <name> <desktop>/<phone>` | add a token as drawn and regenerate |
+| `fluid generate [--check] [--watch]` | write the output folder from the config |
+| `fluid check` | config valid, generated files current, no audit errors: for CI |
+| `fluid explain <W>x<H> [--fit] [--zoom 1.25] [--font 20]` | every token in px at a window |
+| `fluid audit [dir]` | the source rules: fallbacks, viewport units, sticky pins, v2 leftovers |
+| `fluid verify <url>` | Chromium, Firefox and WebKit against the model: build, fidelity, fit, font, fallback, perf |
+| `fluid migrate [--write]` | convert a fluid-design 2 project |
 
-In a project with the npm script, run them as `npm run fluid -- <command>`. `fluid <command>
---help` has the flags.
+Exit codes: 0 fine, 1 a check failed, 2 a usage or config error. `fluid <command> --help` for flags.
 
-## Examples
+## Browser support and cost
 
-Two complete builds in [`examples/`](examples/):
+Share of global page views without each feature (caniuse, December 2026): `min()`/`max()`/`clamp()`
+0.35%, `svh` 1.5%, `@property` 3%. Each of those browsers gets the layer before, never a broken page.
+Tailwind 4 needs Safari 16.4, Chrome 111 and Firefox 128 on its own; for an audience on older
+devices, use the CSS, Sass or CSS Modules output.
 
-- [`pizza-next`](examples/pizza-next/): Next 16 + Tailwind v4 + Motion, default settings, with the
-  site header held at 1680 through `--fluid-ui-grow-until`.
-- [`pizza-vite-gsap`](examples/pizza-vite-gsap/): Vite + SCSS + GSAP with non-default settings
-  (container 1600/64, `--fluid-desktop-scale-max: 1.6`).
+Measured with `npm run bench` (median ms per resize step, Chromium / WebKit / Firefox, on a long
+page): a width change costs 2.2 / 5.1 / 1.8 in frame mode against 0.7 / 3.0 / 0.9 for static rem.
+A height change costs 0.07, because only `[data-fluid-fit]` sections read the height. Container
+query units on every section cost three to five times as much and are not used.
+[references/performance.md](skills/fluid-design/references/performance.md) has the full table.
 
-Each keeps the agent's `FLUID.md` (decisions) and `VERIFY.md` (evidence).
+## Works with scroll-animation
 
-## Scope
+`fluid-design` sizes things; [scroll-animation](https://github.com/gabros20/scroll-animation-skill)
+moves them. `fluid.css` never writes `transform`, `translate`, `scale`, `opacity`, `overflow` or
+`will-change`. `data-fluid-fit` on a `motion-pin` stage fits the content to the screen while the
+stage keeps its `100lvh` and sticky position. A pin, a rail and a marquee run in the test suite
+with both packs loaded.
 
-Use it for "match our Figma frame at every laptop size", "the page floats on a 2560 screen", "the
-hero doesn't fit on a 13-inch laptop", "the header is huge on 5K", converting a site to fluid
-scaling, iOS Safari viewport bugs, media sizing, browser zoom, and a page that looks broken after a
-CSS edit and a dev-server restart (a stale stylesheet). It is not for breakpoint-and-`clamp()`
-responsive work, colour systems, component libraries or animation. Production use so far is Next.js
-+ Tailwind v4; other setups work in the tests but are untested on a live site.
+## Upgrading from 2.x
 
-## Evidence and browser support
-
-- The engine is checked against a JavaScript model in Chromium, WebKit and Firefox (19,554
-  checks); the SCSS module has its own browser suite (7,548 checks).
-- A resize step costs about 8 ms in WebKit on a 2,000-element page, guarded in CI.
-- Browser floor: Safari 15.4, Chrome 108, Firefox 101 on the CSS, SCSS and StyleX stacks;
-  Tailwind v4's own floor (Safari 16.4, Chrome 111, Firefox 128) on the Tailwind stack.
-- It was extracted from a production marketing site; the references record the bug behind each
-  rule.
+Version 3 replaces the single `--fluid` unit with named tokens, and makes the height opt-in per
+section instead of page-wide. `npx fluid-design-cli@3 migrate` prints the new config and every
+place that used a v2 unit; `--write` applies it. What changed and why:
+[CHANGELOG.md](CHANGELOG.md) and
+[references/migration.md](skills/fluid-design/references/migration.md).
 
 ## Documentation
 
@@ -239,23 +163,17 @@ responsive work, colour systems, component libraries or animation. Production us
 ## Contributing
 
 [AGENTS.md](AGENTS.md) has the repository layout and invariants, [CONTRIBUTING.md](CONTRIBUTING.md)
-the validation commands (`npm run verify`, `npm run test:browsers`) and the release flow, and
-[evals/README.md](evals/README.md) the activation, traversal, output and compression fixtures.
+the validation commands and the release flow, and [evals/README.md](evals/README.md) the
+activation, traversal, output and compression fixtures.
 
 ```text
 skills/fluid-design/   the runtime pack: SKILL.md, references/, assets/, bin/fluid, scripts/
 scripts/               the skill-family gate (check-sync) and scripts/dev/ (generator, binary build)
-tests/  evals/         the code suites and the agent evaluations
-examples/  docs/       two example builds; the docs
+tests/                 unit, compile, browser, stack fixtures, bench
+evals/  docs/          the agent evaluations; the docs
 site/  remotion/       the visual guide and its video
 ```
 
-Each release keeps `package.json`, `.codex-plugin/plugin.json`, the newest `CHANGELOG.md` heading
-and the git tag in step; pushing the tag builds the binaries into a GitHub Release and publishes
-to npm. History: [CHANGELOG.md](CHANGELOG.md).
-
 ## License
 
-[MIT](LICENSE) · Tamás Gábor ([@gabros20](https://github.com/gabros20)). Example photography comes
-from Unsplash and Pexels under their licences, credited per example in `CREDITS.md`; the other
-example imagery was generated for this repository.
+[MIT](LICENSE) · Tamás Gábor ([@gabros20](https://github.com/gabros20)).

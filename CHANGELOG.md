@@ -11,6 +11,77 @@ metadata.
 
 ## [Unreleased]
 
+## [3.0.0] — 2026-12-18
+
+A rebuild on measurements. A bench of every sizing approach in three engines (cost per resize, per
+scroll, per animation frame; fidelity against the drawn frame on real laptop windows; what an old
+browser does with each pattern) replaced v2's single unit with named tokens, kept what v2 got right
+(a proportional copy of the frame, damped type, the browser-zoom runtime, the CLI), and added the
+fallback layer v2 lacked. `fluid migrate` converts a v2 project.
+
+### Changed
+- **Tokens instead of one unit.** Every drawn size is a named token with its desktop and phone value
+  (`--text-body`, `--space-section`), written by `fluid add text-hero 120/48 --role display` or read
+  from a DTCG design-token file. `--fluid-k` (one drawn px) covers one-off numbers. v2's
+  `calc(N * var(--fluid))` ignored the reader's default font size and collapsed to 0 in Safari
+  before 15.4; tokens are rem-based and guarded.
+- **Three modes.** `frame` (default): proportional to the frame, exact at its width, type damped
+  below it. `range`: a linear clamp between the phone and frame widths. `static`: rem values per
+  band, for component systems. Same token names in every mode.
+- **The frame is the design file's frame**, 1680×1050 by default (`--frame 1440x900` for others),
+  and sizes **stop growing at the frame** (`growUntil: "frame"`), or at a set width (`1920`), or never.
+- **Width drives the page; the height only inside `[data-fluid-fit]`.** v2 scaled the whole page by
+  the tighter axis, which restyled everything on each height change (the iOS toolbar) and shrank
+  long pages on short windows. Now a hero or a pinned stage opts in, and only it fits the height.
+- **Stacks**: frameworks `html`, `astro`, `next`; stylings `css`, `scss`, `modules`, `tailwind`. StyleX
+  reads the custom properties directly (`styling: "css"`); the Vite integration is gone (Vite is the
+  `html` framework).
+- **The Sass helpers are `_index.scss`**: `@use '…/styles/fluid'` (the folder). `@use '…/fluid/fluid'`
+  resolves to `fluid.css` under Vite and Turbopack.
+- **Zoom compensation applies to type tokens only**, so the page keeps fitting the zoomed window
+  and larger text reflows in it (WCAG 1.4.4 and 1.4.10). Head files per framework:
+  `zoom.classic.js`, `FluidHead.astro` (adds its CSP hash), `FluidHead.tsx` (nonce).
+- **Size tokens are registered `@property <length>`**, which made a height-only resize free
+  (0.4 → 0.07 ms per step in Chromium) and main-thread token animations a third cheaper.
+- The CLI: `init`, `add`, `generate`, `check`, `explain`, `audit`, `verify`, `migrate`. `calc`,
+  `probe`, `settings` and `explain --url` are gone (`explain <W>x<H>` and `verify <url>` replace them).
+- SKILL.md and every reference rewritten: routing by framework and by styling, then by task.
+
+### Added
+- **CSS fallbacks that hold.** `fluid.css` is layered: static rem sizes, then the fluid sizes inside
+  `@supports (width: min(1px, 1vw))`, `--fluid-screen` as `100svh` inside `@supports (height: 1svh)`,
+  the height arm inside both, and `.fluid-page` with plain properties. A browser without a feature
+  keeps the layer before it; nothing collapses. `references/fallbacks.md` has the rules, measured:
+  a custom property with an unsupported unit falls to its initial value, so only `@supports` works.
+- **`fluid audit` rules** for project CSS, with reasons and fixes: `unguarded-unit`,
+  `unguarded-function`, `no-fallback`, `dvh-size`, `vh-without-svh`, `raw-font-size`,
+  `length-times-length`, `unknown-fluid-prop`, `v2-unit`, `container-units-root`, `env-no-fallback`,
+  `overflow-above-sticky`, `overflow-on-body`. It reads `<style>` blocks in `.astro`, `.vue`,
+  `.svelte` and `.html` files.
+- **`fluid verify <url>`** in Chromium, Firefox and WebKit: `build` (the served stylesheet is this
+  config's), `fidelity` (within 0.5px of the model at seven windows), `fit`, `font` (a 20px reader
+  font), `fallback` (every `@supports` rule removed), `perf`.
+- **`fluid explain <W>x<H> [--fit] [--zoom] [--font]`**: every token in px and as a percentage of
+  its drawn size, with a hint when a one-screen section would not fit.
+- **DTCG input**: `source` lists design-token files; `$extensions.fluid` carries the phone and
+  tablet sizes and the role.
+- **`fluid.js`**: `px(name, el)`, `k(n, el)`, `DESKTOP_QUERY` and the frame numbers for motion code.
+- **Compatibility with the scroll-animation pack** (3.1+): `data-fluid-fit` on a `motion-pin`
+  stage fits its content to the screen while the stage keeps `100lvh`; `fluid.css` never writes
+  `transform`, `translate`, `scale`, `opacity`, `overflow` or `will-change`. Tested with a pin, a
+  rail and a marquee in three engines.
+- **Tests**: stack fixtures (HTML; Astro 7 with Sass, a CSS Module and CSP; Next 16 with Tailwind 4
+  and a CSS Module) built and verified in three engines; fallback simulations; the compat scene;
+  `npm run bench`.
+- `fluid init` adds a `fluid` script to `package.json` (`npm run fluid -- check`), as 2.1 did.
+
+### Removed
+- v2's units (`--fluid`, `--fluid-display`, `--fluid-copy`, `--fluid-ui`, `--fluid-chrome`), the
+  landscape band, the generated `base.css` (keep your own reset; its overflow guard broke sticky
+  pins), the `fluid-*` Tailwind utility families, `cn`/tailwind-merge integration, limits and scopes
+  classes (a fit scope and `growUntil` replace them), and the v2 example projects (in git history at
+  `v2.1.1`).
+
 ## [2.1.1] — 2026-10-05
 
 ### Fixed

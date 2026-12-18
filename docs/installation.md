@@ -11,7 +11,7 @@ All three run the same `fluid` CLI and generate the same files, so pick by who d
 
 A project needs the CLI only to change the structure (`fluid.config.json`) and in CI. The
 generated files are committed, and nothing is added to the project's dependencies: in a Node
-project `fluid init` adds a `fluid` script (`npx fluid-design-cli@2`) to `package.json`, so every
+project `fluid init` adds a `fluid` script (`npx fluid-design-cli@3`) to `package.json`, so every
 teammate and CI runs `npm run fluid -- check` without installing anything.
 
 ## Prerequisites
@@ -20,15 +20,12 @@ teammate and CI runs `npm run fluid -- check` without installing anything.
   agent runs `node <skill>/bin/fluid`).
 - **npm:** Node 20 or newer.
 - **The binary:** nothing. macOS (arm64, x64), Linux (x64, arm64) and Windows (x64).
-- **Only for `fluid verify` and `fluid explain --url` / `fluid probe`:** Node and Playwright in the
-  project, with Chromium for the browser-zoom row:
+- **Only for `fluid verify`:** Node and Playwright in the project, with the browsers it runs
+  (all three by default; `--engines chromium` for one):
 
   ```bash
-  npm i -D playwright && npx playwright install chromium
+  npm i -D playwright && npx playwright install chromium firefox webkit
   ```
-
-  `verify --browser webkit` and `--browser firefox` need those browsers installed too
-  (`npx playwright install webkit firefox`).
 
 ## The agent skill
 
@@ -78,14 +75,13 @@ than installing a second.
 Nothing to install. Run it through `npx`, pinned to the major version:
 
 ```bash
-npx fluid-design-cli@2 init
-npx fluid-design-cli@2 check
+npx fluid-design-cli@3 init
+npx fluid-design-cli@3 check
 ```
 
 After `init`, the project's `fluid` script runs the same thing: `npm run fluid -- check`,
-`npm run fluid -- explain 390x844`, `npm run fluid -- settings`. The package's command is `fluid`,
-so a project that prefers a dev dependency (`npm i -D fluid-design-cli@2`) can set the script to
-`fluid` instead.
+`npm run fluid -- explain 390x844`. The package's command is `fluid`, so a project that prefers a
+dev dependency (`npm i -D fluid-design-cli@3`) can set the script to `fluid` instead.
 
 ## The standalone binary
 
@@ -107,7 +103,7 @@ refuses to install on a mismatch. It installs to `~/.local/bin/fluid` (Windows:
 
 | Variable | Default | Effect |
 |---|---|---|
-| `FLUID_VERSION` | the latest release | a release tag to install, e.g. `v2.1.0` |
+| `FLUID_VERSION` | the latest release | a release tag to install, e.g. `v3.0.0` |
 | `FLUID_INSTALL_DIR` | `~/.local/bin` (Windows: `%LOCALAPPDATA%\fluid`) | where the binary goes |
 | `FLUID_DOWNLOAD_BASE` | the GitHub release | a mirror to download from (`install-cli.sh` only) |
 
@@ -115,17 +111,17 @@ The binaries are also attached to every
 [GitHub Release](https://github.com/gabros20/fluid-design-skill/releases) as `fluid-darwin-arm64`,
 `fluid-darwin-x64`, `fluid-linux-x64`, `fluid-linux-arm64` and `fluid-windows-x64.exe`.
 
-**What the binary cannot do.** `fluid verify`, `fluid explain --url` and `fluid probe` drive a real
-browser through Playwright, a Node library. The binary stops with exit code 2 and prints the
-equivalent `npx fluid-design-cli@2 …` command. Everything else (`init`, `generate`, `check`,
-`settings`, `explain` without `--url`, `migrate`, `calc`, `audit`) works without Node.
+**What the binary cannot do.** `fluid verify` drives real browsers through Playwright, a Node
+library. The binary stops with exit code 2 and prints the equivalent `npx fluid-design-cli@3 …`
+command. Everything else (`init`, `add`, `generate`, `check`, `explain`, `audit`, `migrate`) works
+without Node.
 
 ## Pinning and upgrades
 
-- **Pin one version across the team.** `fluid check` warns when the generated folder was written by
-  a different version of the CLI. Use the same `npx fluid-design-cli@2` (or an exact `@2.1.0`) in
-  the `fluid` script and CI, and install the same binary release (`FLUID_VERSION=v2.1.0`) on every
-  laptop.
+- **Pin one version across the team.** Every generated file is stamped with the CLI version, so
+  `fluid check` reports the folder as stale when another version wrote it. Use the same
+  `npx fluid-design-cli@3` (or an exact `@3.0.0`) in the `fluid` script and CI, and install the same
+  binary release (`FLUID_VERSION=v3.0.0`) on every laptop.
 - **Upgrade the npm channel** by changing the version in the command; `npx` fetches it.
 - **Upgrade the binary** by running the installer again; it replaces the old binary.
 - **Upgrade the skill** from the clone:
@@ -139,15 +135,9 @@ equivalent `npx fluid-design-cli@2 …` command. Everything else (`init`, `gener
   or run `npx skills add gabros20/fluid-design-skill` again.
 - **After any upgrade,** run `fluid generate` in each project and commit the regenerated folder;
   then `fluid check`.
-- **From 2.0 to 2.1:** `fluid generate` removes `settings.reference.css` and
-  `fluid.css-data.json` from the generated folder unless you set `"output": { "editor": true }`
-  (`fluid settings` prints the same list). Delete the `fluid.config.schema.json` copy next to your
-  config and point `$schema` at
-  `https://unpkg.com/fluid-design-cli@2/skills/fluid-design/assets/fluid.config.schema.json`. Add
-  `"fluid": "npx fluid-design-cli@2"` to your `package.json` scripts. Tablet and landscape now run
-  full width by default; to keep the old 560 column, see
-  [usage.md](usage.md#4-tune-settings-are-css-variables).
-- **From fluid-design v1:** `fluid migrate --write` (see [usage.md](usage.md#6-change-the-structure)).
+- **From fluid-design 2:** `fluid migrate` prints the new config, what changed for the project
+  and every unit use; `fluid migrate --write` applies it. The whole path is in
+  [references/migration.md](../skills/fluid-design/references/migration.md).
 
 Version history: [CHANGELOG.md](../CHANGELOG.md) and the
 [GitHub Releases](https://github.com/gabros20/fluid-design-skill/releases). The runtime `SKILL.md`
