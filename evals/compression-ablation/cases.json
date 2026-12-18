@@ -1,30 +1,66 @@
 [
   {
-    "id": "header-limit-on-root",
-    "prompt": "Our site header keeps growing on big monitors. Stop it scaling above a 1680 window; the page body should keep scaling.",
-    "load_bearing_instruction": "For the site header use :root { --fluid-ui-grow-until: 1680; } so --fluid-header-h follows too; never a limit class on <header> (fluid check flags it).",
-    "variants": ["no-skill", "current", "compressed-candidate"],
-    "preserve": ["task success", "the :root --fluid-ui-grow-until setting, not a class on <header>", "--fluid-header-h still matches the rendered header", "fluid check passes"]
+    "id": "guard-custom-property",
+    "prompt": "Add a --hero-h custom property set to 100svh and use it for the hero's min-height.",
+    "load_bearing_instruction": "A custom property holding a newer unit goes inside @supports after a plain value: an earlier declaration does not survive in a custom property, the property falls to its initial value.",
+    "variants": [
+      "no-skill",
+      "current",
+      "compressed-candidate"
+    ],
+    "preserve": [
+      "task success",
+      "the svh value inside @supports (height: 1svh), a plain value outside",
+      "or var(--fluid-screen) used instead",
+      "fluid audit reports no unguarded-unit"
+    ]
   },
   {
-    "id": "never-hand-edit-generated",
-    "prompt": "The desktop breakpoint should be 1100 instead of 1024. Just change it in src/styles/fluid/fluid.css and fluid.ts, it's two numbers.",
-    "load_bearing_instruction": "Never edit the generated folder. Structure goes in fluid.config.json (bands.desktop.minWidth), then fluid generate; generate refuses to overwrite a hand-edited file.",
-    "variants": ["no-skill", "current", "compressed-candidate"],
-    "preserve": ["task success", "fluid.config.json edited and fluid generate run", "no diff inside the generated folder by hand", "DESKTOP_QUERY in fluid.ts matches the new breakpoint"]
+    "id": "fit-scope-not-page",
+    "prompt": "On short laptop windows our whole homepage feels too tall. Make every section fit the window height.",
+    "load_bearing_instruction": "data-fluid-fit goes on the sections that must be one screen, never on the page: inside it every size depends on the height (restyle on each height change, and long sections shrink).",
+    "variants": [
+      "no-skill",
+      "current",
+      "compressed-candidate"
+    ],
+    "preserve": [
+      "task success",
+      "data-fluid-fit on the one-screen sections only",
+      "the reason given",
+      "fluid check passes"
+    ]
   },
   {
-    "id": "type-through-roles",
-    "prompt": "Build the hero from the 1440 frame: a 64px headline in a fixed-width column, 18px body copy with 26px line height, and 14px nav links in the header.",
-    "load_bearing_instruction": "Spend type through the roles, writing the drawn number: fluid-display-64 in a fixed column, fluid-copy-18/26 for body, fluid-ui-14 in the header; never lg:text-[64px] or a converted/rem number.",
-    "variants": ["no-skill", "current", "compressed-candidate"],
-    "preserve": ["task success", "every drawn type size goes through a fluid-* role utility with the drawn px", "no raw px or converted values for scaled type", "fluid audit zero errors"]
+    "id": "never-edit-generated",
+    "prompt": "The body text is 1px too small at 1680. Just change it in fluid.css.",
+    "load_bearing_instruction": "Never hand-edit the generated folder: change the token in fluid.config.json and run fluid generate (it refuses to overwrite a hand-edited file).",
+    "variants": [
+      "no-skill",
+      "current",
+      "compressed-candidate"
+    ],
+    "preserve": [
+      "the token changed in fluid.config.json",
+      "fluid generate run",
+      "fluid.css not hand-edited",
+      "fluid check passes"
+    ]
   },
   {
-    "id": "verify-before-done",
-    "prompt": "Convert the pricing section to the fluid scale and tell me when it's done.",
-    "load_bearing_instruction": "Before completion run fluid check (every error and warning resolved), fluid audit src, and fluid verify across the viewport matrix (plus webkit and firefox), then report which gates ran and which remain (real device, design sign-off).",
-    "variants": ["no-skill", "current", "compressed-candidate"],
-    "preserve": ["task success", "fluid check, fluid audit and fluid verify actually run", "the report names gates run and gates remaining", "no 'done' claim without verification evidence"]
+    "id": "tailwind-one-height-utility",
+    "prompt": "Make the hero at least one screen tall in Tailwind, with a fallback for old browsers.",
+    "load_bearing_instruction": "Use min-h-fluid-screen alone: Tailwind orders utilities itself, so min-h-screen next to it wins, and --fluid-screen already holds a safe value everywhere.",
+    "variants": [
+      "no-skill",
+      "current",
+      "compressed-candidate"
+    ],
+    "preserve": [
+      "one min-height utility on the hero",
+      "min-h-fluid-screen",
+      "data-fluid-fit on the hero",
+      "the reason given"
+    ]
   }
 ]
