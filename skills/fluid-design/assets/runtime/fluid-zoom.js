@@ -1,65 +1,43 @@
 // fluid-zoom.js — give fluid type back its response to browser zoom.
 //
-// Why: desktop browser zoom (Cmd/Ctrl +) shrinks the CSS viewport by the
-// zoom factor. `--fluid` is built only from vw and svh, so it shrinks by the
-// same factor and type renders at the SAME physical size at every zoom level
-// until the CSS viewport drops below `engageAt` and the mobile CSS takes over.
-// On a 2560-wide display that is 250% zoom, a WCAG 1.4.4 failure
-// (references/browser-zoom.md). This script measures the zoom factor and
-// writes it to `--fluid-zoom` on :root. With `zoomCompensation` on in
-// fluid.config.json, the generated type units read their base as
-// `--fluid × --fluid-zoom`, which is the unzoomed value, so text zooms 1:1.
-// Layout is not compensated: it keeps fitting the zoomed viewport, and the
-// larger text reflows inside it.
+// Why: desktop browser zoom (Cmd/Ctrl +) shrinks the CSS viewport by the zoom factor. A type
+// token built on vw shrinks by the same factor, so in frame and range mode text stays nearly the
+// same physical size under zoom until a band changes (references/accessibility.md). This script
+// measures the zoom factor and writes it to `--fluid-zoom` on :root. With `zoom: true` in
+// fluid.config.json, the vw terms of the TYPE tokens are multiplied by `var(--fluid-zoom, 1)`,
+// which is the unzoomed window, so text zooms 1:1. Layout tokens are not compensated: the page
+// keeps fitting the zoomed window and the larger text reflows inside it (WCAG 1.4.4 and 1.4.10).
 //
-// Where the value lives: a constructable stylesheet in
-// document.adoptedStyleSheets holding `:root { --fluid-zoom: z }`. It changes
-// no DOM, so React sees no extra attribute on <html> (no hydration warning),
-// and a CSSOM replaceSync is not an inline style, so a CSP `style-src` does
-// not apply. Where adoptedStyleSheets is missing (Safari < 16.4, Firefox <
-// 101) it falls back to <html>'s style attribute, written only once the zoom
-// is not 1, so an unzoomed page gets no attribute. Read it with
-// getComputedStyle, which sees both; element.style sees only the fallback.
+// Where the value lives: a constructable stylesheet in document.adoptedStyleSheets holding
+// `:root { --fluid-zoom: z }`. It changes no DOM, so a framework sees no extra attribute on <html>
+// (no hydration warning), and a CSSOM replaceSync is not an inline style, so a CSP `style-src`
+// does not apply. Where adoptedStyleSheets is missing (Safari < 16.4, Firefox < 101) it falls
+// back to <html>'s style attribute, written only once the zoom is not 1.
 //
-// How it detects zoom: no browser exposes the page zoom directly. Two
-// signals carry it in Chromium and Firefox:
+// How it detects zoom: no browser exposes the page zoom directly. Two signals carry it in
+// Chromium:
 //   r   = outerWidth / innerWidth     (window px ÷ CSS px)
 //   dpr = devicePixelRatio            (native display ratio × zoom)
-// Each alone is ambiguous: a side panel or docked devtools inflates r, and
-// dpr 2 is either a Retina screen or 200% on a 1x screen. The zoom is
-// accepted only when the two AGREE within 4% for a plausible native ratio,
-// AND the height axis agrees too (see detect). Anything else — a side panel,
-// an iframe (outerWidth is the top window's), a browser that keeps dpr fixed
-// under zoom — falls back to 1, which is exactly today's behaviour. It can
-// fail to compensate; it is built not to inflate type on an unzoomed page.
+// Each alone is ambiguous: a side panel or docked devtools inflates r, and dpr 2 is either a
+// Retina screen or 200% on a 1x screen. The zoom is accepted only when the two AGREE within 4%
+// for a plausible native ratio, AND the height axis agrees too (see detect). Anything else falls
+// back to 1, which is the uncompensated behaviour: it can fail to compensate, it is built never to
+// inflate type on an unzoomed page. Safari has its own path (detectSafari). Firefox reads 1: it
+// exposes no unambiguous signal. The geometries that fool a width-only match are a table in the
+// repository's tests/zoom-detect.mjs.
 //
-// Verified with real Chromium zoom (Preferences default_zoom_level, new
-// headless) at 110–300% on 1440, 1920 and 2560 windows, on the fixture page
-// and both example builds: see scripts/tools/verify.mjs's zoom row.
-// Safari has its own path (see detectSafari), verified on Safari 26 by driving
-// real zoom steps and the sidebar through Cua Driver. Firefox is gated off: it
-// reported 2.222 at 110%, and it exposes no unambiguous signal. The false
-// positive geometries (display scaling plus a side panel, docked devtools)
-// are a table in scripts/test/zoom-detect.mjs.
+// Install it BEFORE first paint, or a zoomed page loads with small type and then jumps.
+// `fluid generate` writes the head script for your framework (zoom.classic.js, FluidHead.astro,
+// FluidHead.tsx). Under a hash-based CSP allow FLUID_ZOOM_SHA256: the generated zoom.js carries
+// FLUID_ZOOM_INLINE as a string literal and its hash, fixed at generate time.
 //
-// Install it BEFORE first paint, or a zoomed page loads with small type and
-// then jumps. `fluid generate` writes it with an integration:
-//   Next: <FluidHead nonce={nonce} /> first in <head> (integrations/next.tsx)
-//   Vite: plugins: [fluidPlugin()] (integrations/vite.ts)
-//   Anything else: runtime/zoom.classic.js as the first classic <script> in
-//     <head>, or FLUID_ZOOM_INLINE pasted into one.
-// Under a hash-based CSP, allow FLUID_ZOOM_SHA256 in script-src: the
-// generated runtime/zoom.js carries FLUID_ZOOM_INLINE as a string literal and
-// its hash, both fixed at generate time, so no bundler or minifier can change
-// the script text out from under the hash.
-//
-// installFluidZoom must stay self-contained (no imports, no outer
-// variables): FLUID_ZOOM_INLINE is its own source text.
+// installFluidZoom must stay self-contained (no imports, no outer variables):
+// FLUID_ZOOM_INLINE is its own source text.
 
 /** Detect the page zoom, write it to `--fluid-zoom` on :root, and keep it
  * current on resize and display changes. Returns a cleanup function.
  * `env` ({ window, document, navigator }) replaces the globals; it exists for
- * scripts/test/zoom-detect.mjs, and pages call it with no argument. */
+ * tests/zoom-detect.mjs, and pages call it with no argument. */
 export function installFluidZoom(env) {
   env = env || {}
   var w = env.window || window

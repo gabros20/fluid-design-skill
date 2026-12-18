@@ -1,16 +1,20 @@
 {
   "name": "fluid-design-cli",
-  "version": "2.1.1",
-  "description": "Viewport-fluid design scale for any site: one small JSON for structure, every tuning number a CSS variable. Generates for Tailwind v4, CSS, SCSS and StyleX. The `fluid` CLI of the fluid-design agent skill.",
+  "version": "3.0.0",
+  "description": "Size tokens from the design frame, in plain CSS custom properties with fallbacks for old browsers: frame, range or static mode, a height arm for one-screen sections, for HTML, Astro and Next with CSS, Sass, CSS Modules or Tailwind v4. The `fluid` CLI of the fluid-design agent skill.",
   "keywords": [
     "fluid",
     "responsive",
+    "figma",
+    "design-tokens",
     "viewport",
-    "design-system",
+    "clamp",
     "tailwindcss",
     "css",
     "scss",
-    "stylex",
+    "css-modules",
+    "astro",
+    "nextjs",
     "typography",
     "agent-skill"
   ],
@@ -21,7 +25,7 @@
   },
   "bugs": "https://github.com/gabros20/fluid-design-skill/issues",
   "license": "MIT",
-  "author": "Tamás Gábor",
+  "author": "Tam\u00e1s G\u00e1bor",
   "type": "module",
   "bin": {
     "fluid": "skills/fluid-design/bin/fluid"
@@ -29,7 +33,6 @@
   "files": [
     "skills/fluid-design/bin",
     "skills/fluid-design/scripts/cli",
-    "skills/fluid-design/scripts/tools",
     "skills/fluid-design/scripts/lib",
     "skills/fluid-design/assets",
     "skills/fluid-design/references",
@@ -42,11 +45,21 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node scripts/dev/generate-fluid.mjs --check && node tests/cli.mjs && node skills/fluid-design/bin/fluid audit --selftest && node tests/zoom-detect.mjs",
+    "test": "node scripts/dev/generate-fluid.mjs --check && node --test tests/unit/*.test.mjs && node tests/zoom-detect.mjs",
+    "test:compile": "node --test tests/compile.test.mjs",
+    "test:browser": "node --test --test-concurrency=1 tests/browser/*.test.mjs",
+    "test:stacks": "npm --prefix tests/stacks/astro install --no-audit --no-fund && npm --prefix tests/stacks/next install --no-audit --no-fund && node --test --test-concurrency=1 tests/stacks/*.test.mjs",
+    "test:all": "npm test && npm run test:compile && npm run test:browser && npm run test:stacks",
+    "bench": "node tests/bench/run.mjs",
     "verify": "bash scripts/check-sync && npm test",
-    "test:browsers": "cd examples/pizza-next && node ../../tests/engine-matrix.mjs && node ../../tests/tailwind-compile.mjs && node ../../tests/explain-live.mjs && node ../../tests/resize-perf.mjs && cd ../pizza-vite-gsap && node ../../tests/scss-browser.mjs",
     "check-sync": "bash scripts/check-sync",
     "generate": "node scripts/dev/generate-fluid.mjs",
     "build:bin": "node scripts/dev/build-bin.mjs --smoke"
+  },
+  "devDependencies": {
+    "@tailwindcss/node": "^4.3.5",
+    "playwright": "^1.66.1",
+    "sass": "^2.1.0",
+    "tailwindcss": "^4.3.5"
   }
 }

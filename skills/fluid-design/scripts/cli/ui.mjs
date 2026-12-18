@@ -52,5 +52,12 @@ export function prettyJson(value, indent = '') {
 export const IS_BINARY = globalThis.__fluidBinary === true
 
 export function needsNode(what) {
-  fail(`${what} drives a real browser through Playwright, a Node library, so it runs under Node, not in the standalone binary:\n  npx fluid-design-cli@${SKILL_VERSION.split('.')[0]} ${process.argv.slice(2).join(' ')}\n(in a project with playwright installed: npm i -D playwright && npx playwright install chromium)`, 2)
+  fail(`${what} drives a real browser through Playwright, a Node library, so it runs under Node, not in the standalone binary:\n  npx fluid-design-cli@${SKILL_VERSION.split('.')[0]} ${process.argv.slice(2).join(' ')}\n(in a project with playwright installed: npm i -D playwright && npx playwright install chromium firefox webkit)`, 2)
+}
+
+/** A table: rows of cells, padded to the widest cell per column. */
+export function table(rows) {
+  const w = []
+  for (const r of rows) r.forEach((cell, i) => (w[i] = Math.max(w[i] ?? 0, String(cell).length)))
+  return rows.map((r) => r.map((cell, i) => (i === r.length - 1 ? String(cell) : String(cell).padEnd(w[i]))).join('  ')).join('\n')
 }

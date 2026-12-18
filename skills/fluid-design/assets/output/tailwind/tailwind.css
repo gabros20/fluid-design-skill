@@ -1,0 +1,30 @@
+/* fluid-design 3.0.0 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
+   tailwind.css — the tokens as Tailwind theme values. In your main stylesheet, after tailwindcss:
+
+     @import "tailwindcss";
+     @import "./fluid/tailwind.css";
+
+   `inline` makes each utility write the var() itself (font-size: var(--fluid-text-display)), so the
+   value resolves where the element is — inside [data-fluid-fit] too. */
+
+@import "./fluid.css";
+
+@theme inline {
+  --text-display: var(--fluid-text-display);
+  --text-heading: var(--fluid-text-heading);
+  --text-title: var(--fluid-text-title);
+  --text-lead: var(--fluid-text-lead);
+  --text-body: var(--fluid-text-body);
+  --text-small: var(--fluid-text-small);
+  --spacing-section: var(--fluid-space-section);
+  --spacing-block: var(--fluid-space-block);
+  --spacing-gap: var(--fluid-space-gap);
+  --spacing-stack: var(--fluid-space-stack);
+  --spacing-fluid-gutter: var(--fluid-gutter);
+  --spacing-fluid-screen: var(--fluid-screen);
+}
+
+/* The bands at the widths fluid.css uses. Tailwind's own sm/md/lg are a different set; mixing
+   them is allowed, but a size that changes at 1024 should change with these. */
+@custom-variant fluid-phone (@media (max-width: 1023.98px));
+@custom-variant fluid-desktop (@media (min-width: 1024px));

@@ -1,0 +1,64 @@
+// fluid-design 3.0.0 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
+// _index.scss — Sass helpers over the tokens in fluid.css. It writes no CSS: import fluid.css once,
+// globally, and `@use '<path>/fluid';` (this folder) in any partial or module. The folder, not
+// '<path>/fluid/fluid': Vite and Turbopack resolve that to fluid.css before a partial.
+//
+//   font-size: fluid.token(text-body);       var(--text-body), and a compile error on a typo
+//   margin-top: fluid.k(12);                 one drawn number that is not a token: 12 × --fluid-k
+//   @include fluid.desktop { … }             the bands, at the same widths as fluid.css
+//   @include fluid.phone { … }
+
+@use 'sass:map';
+@use 'sass:list';
+@use 'sass:math';
+@use 'sass:meta';
+
+$prefix: '';
+$frame-width: 1680;
+$frame-height: 1050;
+$phone-width: 390;
+$desktop-from: 1024px;
+$tokens: (
+  'text-display': (role: display, desktop: 96, phone: 44),
+  'text-heading': (role: display, desktop: 64, phone: 34),
+  'text-title': (role: copy, desktop: 32, phone: 24),
+  'text-lead': (role: copy, desktop: 22, phone: 18),
+  'text-body': (role: copy, desktop: 18, phone: 16),
+  'text-small': (role: copy, desktop: 14, phone: 13),
+  'space-section': (role: space, desktop: 160, phone: 72),
+  'space-block': (role: space, desktop: 64, phone: 32),
+  'space-gap': (role: space, desktop: 32, phone: 16),
+  'space-stack': (role: space, desktop: 24, phone: 14),
+);
+$system: (gutter, screen, k);
+
+/// A token as a custom property. Unknown names fail the build instead of rendering nothing.
+@function token($name) {
+  @if list.index($system, $name) {
+    @return var(--fluid-#{$name});
+  }
+  @if not map.has-key($tokens, '#{$name}') {
+    @error 'fluid: no token "#{$name}". Known: #{map.keys($tokens)}, #{$system}. Add it with `fluid add`.';
+  }
+  @return var(--#{$prefix}#{$name});
+}
+
+/// A drawn number that is not a token, scaled like one: k(12) is 12px on the frame.
+@function k($n) {
+  @if meta.type-of($n) != 'number' or not math.is-unitless($n) {
+    @error 'fluid.k() takes the drawn number without a unit, got #{$n}';
+  }
+  @return calc(#{$n} * var(--fluid-k));
+}
+
+@mixin phone {
+  @media (max-width: 1023.98px) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: 1024px) {
+    @content;
+  }
+}

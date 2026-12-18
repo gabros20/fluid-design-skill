@@ -2,7 +2,7 @@
 #
 #   irm https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/install-cli.ps1 | iex
 #
-# Env: FLUID_VERSION=v2.0.0 (default: latest), FLUID_INSTALL_DIR (default: %LOCALAPPDATA%\fluid)
+# Env: FLUID_VERSION=v3.0.0 (default: latest), FLUID_INSTALL_DIR (default: %LOCALAPPDATA%\fluid)
 # Checks the download against the release's SHA256SUMS before installing.
 $ErrorActionPreference = 'Stop'
 $repo = 'gabros20/fluid-design-skill'

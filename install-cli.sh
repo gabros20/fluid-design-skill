@@ -3,11 +3,11 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/install-cli.sh | sh
 #
-# Env: FLUID_VERSION=v2.0.0 (default: the latest release)
+# Env: FLUID_VERSION=v3.0.0 (default: the latest release)
 #      FLUID_INSTALL_DIR=/usr/local/bin (default: ~/.local/bin)
 #      FLUID_DOWNLOAD_BASE=https://mirror/… (default: the GitHub release)
 # Checks the download against the release's SHA256SUMS before installing.
-# Projects with Node don't need this: npx fluid-design-cli@2 init
+# Projects with Node don't need this: npx fluid-design-cli@3 init
 set -eu
 
 REPO="gabros20/fluid-design-skill"

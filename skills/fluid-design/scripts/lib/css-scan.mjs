@@ -7,7 +7,7 @@
 //
 //   maskCss(css, { scss })            comments and string contents blanked
 //   parseCss(css, { scss })           { text, root } — a tree of blocks
-//   cssDeclarations(css, opts)        every declaration with its selectors, at-rules, scope flag
+//   cssDeclarations(css, opts)        every declaration with its selectors and enclosing at-rules
 //   splitSelectorList(prelude)        'a, :is(b, c)' -> ['a', ':is(b, c)']
 //   findImportInsertion(css)          index after @charset and leading @import/@use/@forward/@layer x;
 //   findRootBlock(css)                { openIndex, closeIndex } of the first depth-0 `:root {`, or null
@@ -166,37 +166,19 @@ function lineIndex(text) {
 
 const esc = (s) => s.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')
 
-/** What makes an element a fluid scope, for a class prefix. */
-export function scopeMarkers(prefix = 'fluid') {
-  const ps = [...new Set([prefix, 'fluid'])].map(esc).join('|')
-  return {
-    // in a selector: the scope class, the attribute, or a limit class
-    selector: new RegExp(`(?:${ps})-scope\\b|data-fluid-scope|(?:${ps})-(?:ui-)?grow-until|(?:${ps})-shrink-until|(?:${ps})-off(?![\\w-])`),
-    // an @include of the scope or a limit mixin, namespaced or not
-    include: new RegExp(`^(?:[\\w-]+\\.)?(?:${ps})-(?:scope|grow-until|shrink-until|ui-grow-until|off)\\b`)
-  }
-}
-
 /**
  * Every declaration (all of them; filter by name yourself), in source order:
  * { name, value, file, line, index, selectorList: [resolved selectors of the
  *   innermost rule, or [] outside any rule], atRules: [{ name, params }…
- *   outermost first], inScopeBlock, context: [every enclosing prelude] }.
- * `inScopeBlock`: the innermost rule's selector names a scope marker, or its
- * block @includes the scope or a limit mixin.
+ *   outermost first], context: [every enclosing prelude] }.
  */
-export function cssDeclarations(css, { file = '<css>', scss = /\.s[ac]ss$/.test(file), prefix = 'fluid' } = {}) {
+export function cssDeclarations(css, { file = '<css>', scss = /\.s[ac]ss$/.test(file) } = {}) {
   const { text, root } = parseCss(css, { scss })
   const lineAt = lineIndex(text)
-  const markers = scopeMarkers(prefix)
   const out = []
   const visit = (node, chain, selectors, ruleNode) => {
     for (const st of node.stmts) {
       if (st.kind !== 'decl') continue
-      const scoped =
-        !!ruleNode &&
-        (selectors.some((s) => markers.selector.test(s)) ||
-          ruleNode.stmts.some((x) => x.kind === 'at' && x.name === 'include' && markers.include.test(x.params)))
       out.push({
         name: st.name,
         value: st.value,
@@ -205,7 +187,6 @@ export function cssDeclarations(css, { file = '<css>', scss = /\.s[ac]ss$/.test(
         index: st.index,
         selectorList: selectors ?? [],
         atRules: chain.filter((n) => n.type === 'at').map((n) => ({ name: n.name, params: n.params })),
-        inScopeBlock: scoped,
         context: chain.map((n) => n.prelude)
       })
     }

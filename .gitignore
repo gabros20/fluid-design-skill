@@ -21,3 +21,13 @@ __pycache__/
 # runtime skills/ dir — those must never ship in the pack, so they stay ignored:
 skills/mediabunny
 skills/remotion-*
+tests/.out/
+tests/bench/out/
+
+# Stack fixtures: built output and the generated fluid folder (tests/stacks/*.test.mjs regenerates it)
+tests/stacks/*/out/
+tests/stacks/*/next-env.d.ts
+tests/stacks/astro/src/styles/fluid/
+tests/stacks/next/src/styles/fluid/
+tests/stacks/html/fluid/
+tests/stacks/*/.astro/

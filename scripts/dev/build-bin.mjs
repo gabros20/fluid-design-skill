@@ -10,13 +10,12 @@
 //   node scripts/dev/build-bin.mjs                 every target → dist/
 //   node scripts/dev/build-bin.mjs --target host   only this machine's
 //   node scripts/dev/build-bin.mjs --smoke         then run the host binary through
-//                                              init / generate / check / calc / explain / audit
-//                                              (and audit --selftest's exit 2 outside the repository)
+//                                              init / add / generate / check / explain / audit,
+//                                              and verify's exit 2 (it needs Node)
 //   --out <dir>                                instead of dist/ at the repository root
 //
-// Needs bun (https://bun.sh). Commands that drive a browser (verify, probe,
-// explain --url) need Playwright, a Node library: the binary says so and
-// prints the npx command instead.
+// Needs bun (https://bun.sh). `fluid verify` drives a browser through
+// Playwright, a Node library: the binary says so and prints the npx command.
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -83,19 +82,16 @@ if (args.includes('--smoke')) {
     console.log(`${pass ? 'ok  ' : 'FAIL'} ${what}${pass ? '' : `\n${text}`}`)
   }
   try {
-    mkdirSync(join(dir, 'assets/css'), { recursive: true })
-    writeFileSync(join(dir, 'assets/css/main.css'), ':root {\n  --brand: teal;\n}\n')
     step('--version', ['--version'], (code, t) => code === 0 && t.trim() === SKILL_VERSION)
-    step('init --yes (no package.json: css stack)', ['init', '--yes', '--desktop', '1600x900'], (code) => code === 0 && readFileSync(join(dir, 'assets/css/main.css'), 'utf8').includes('--fluid-desktop-base-width: 1600;'))
-    step('the runtime is embedded', [], () => readFileSync(join(dir, 'assets/css/fluid/runtime/zoom.classic.js'), 'utf8').includes('function installFluidZoom'))
-    step('check', ['check'], (code, t) => code === 0 && t.includes('OK'))
-    step('calc table', ['calc', 'table', '--w', '1600', '--h', '900'], (code, t) => code === 0 && /1600\s+900\s+desktop\s+\S+\s+1\.000/.test(t))
-    step('explain --set', ['explain', '1920x1080', '--set', '--fluid-grow-until=1600'], (code, t) => code === 0 && /--fluid\s+1\.0000/.test(t))
+    step('init --yes (no package.json: html, css)', ['init', '--yes', '--frame', '1600x900', '--zoom'], (code) => code === 0 && JSON.parse(readFileSync(join(dir, 'fluid.config.json'), 'utf8')).frame.width === 1600)
+    step('the zoom runtime is embedded', [], () => readFileSync(join(dir, 'fluid/zoom.classic.js'), 'utf8').includes('function installFluidZoom'))
+    step('add', ['add', 'text-hero', '120/48', '--role', 'display'], (code) => code === 0 && readFileSync(join(dir, 'fluid/fluid.css'), 'utf8').includes('--text-hero'))
+    step('generate --check', ['generate', '--check'], (code) => code === 0)
+    step('check', ['check'], (code, t) => code === 0 && t.includes('generated files are current'))
+    step('explain at the frame', ['explain', '1600x900'], (code, t) => code === 0 && /text-hero\s+display (\(zoom\)\s+)?120\s+120\.0\s+100%/.test(t))
     step('audit', ['audit', '.'], (code) => code === 0)
-    // The fixtures are not in the binary: the self-test must say so and exit 2, not throw.
-    step('audit --selftest says it runs from the repository', ['audit', '--selftest'], (code, t) => code === 2 && t.includes('runs from the repository'))
-    step('generate --help prints usage, runs nothing', ['generate', '--help'], (code, t) => code === 0 && t.includes('fluid generate') && !t.includes('files ('))
-    step('verify says it needs Node', ['verify', '--url', 'http://localhost:1'], (code, t) => code === 2 && t.includes('npx fluid-design-cli@'))
+    step('generate --help prints usage, runs nothing', ['generate', '--help'], (code, t) => code === 0 && t.includes('fluid generate') && !t.includes('wrote'))
+    step('verify says it needs Node', ['verify', 'http://localhost:1'], (code, t) => code === 2 && t.includes('npx fluid-design-cli@'))
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

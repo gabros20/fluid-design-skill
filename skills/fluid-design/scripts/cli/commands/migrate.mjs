@@ -1,50 +1,70 @@
-// migrate.mjs — fluid migrate [--write]: a v1 config to v2.
+// migrate.mjs — fluid migrate [--write]: convert a fluid-design 2 project to 3.
+// Without --write it prints the new config, the notes and the unit uses; with --write it saves the
+// config (the old one kept as fluid.config.v2.json), rewrites the 1:1 unit uses and generates.
 
-import { writeFileSync, copyFileSync } from 'node:fs'
-import { dirname, relative } from 'node:path'
-import { CONFIG_VERSION, SCHEMA_URL } from '../../lib/spec.mjs'
-import { readJson, isV1, migrateV1 } from '../../lib/model.mjs'
-import { num } from '../../lib/emit/engine.mjs'
+import { copyFileSync, existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
+import { findConfig, readJson, loadProject } from '../../lib/project.mjs'
+import { isOld, migrateConfig, readV2Settings, rewriteUnits } from '../../lib/migrate.mjs'
+import { isSkippedDir } from '../../lib/skip-dirs.mjs'
+import { writeOutput } from '../files.mjs'
 import { c, fail, prettyJson } from '../ui.mjs'
-import { findConfig, minimalStructure } from '../project.mjs'
-import { detectProject } from './init.mjs'
+
+function sources(root, outDir) {
+  const out = []
+  const walk = (d) => {
+    for (const name of readdirSync(d)) {
+      const abs = join(d, name)
+      const st = statSync(abs)
+      if (st.isDirectory()) {
+        if (!isSkippedDir(name, abs) && abs !== outDir) walk(abs)
+      } else if (/\.(css|scss|sass|astro|vue|svelte|html|tsx|jsx|ts|js)$/.test(name) && st.size < 2_000_000) out.push(relative(root, abs).split(sep).join('/'))
+    }
+  }
+  walk(root)
+  return out
+}
 
 export function cmdMigrate(flags) {
-  const path = findConfig(flags)
-  if (!path) fail('No fluid.config.json found.', 2)
-  const json = readJson(path)
-  if (!isV1(json)) {
-    console.log(`${relative(process.cwd(), path)} is already v${CONFIG_VERSION}.`)
-    return
+  const path = flags.config ?? findConfig()
+  if (!path) fail('No fluid.config.json here or above.', 2)
+  const raw = readJson(path)
+  if (!isOld(raw)) return void console.log(`${c.green('✓')} already a version 3 config`)
+  const root = join(path, '..')
+  const outDir = join(root, raw.output?.dir ?? 'src/styles/fluid')
+  const files = sources(root, outDir)
+  const settings = readV2Settings(files.filter((f) => /\.(css|scss|sass)$/.test(f)), root)
+  const { config, notes } = migrateConfig(raw, settings)
+  const roles = Object.keys(config.roles)
+  const uses = []
+  const rewrites = []
+  for (const f of files) {
+    const text = readFileSync(join(root, f), 'utf8')
+    const r = rewriteUnits(text, roles)
+    if (r.changed) rewrites.push([f, r.text])
+    for (const n of r.needs) uses.push({ file: f, ...n })
   }
-  const { $schema, ...v1 } = json
-  let m
-  try {
-    m = migrateV1(v1)
-  } catch (err) {
-    fail(err.message, 2)
+  console.log(c.bold('fluid.config.json (version 3):'))
+  console.log(prettyJson(config))
+  console.log(`\n${c.bold('Notes')}`)
+  for (const n of notes) console.log(`- ${n}`)
+  if (Object.keys(settings).length) console.log(`- Read ${Object.keys(settings).length} v2 settings from your :root (${Object.keys(settings).join(', ')}). They are in the config now; delete them from your CSS.`)
+  console.log(`\n${c.bold('Units')}`)
+  console.log(`- ${rewrites.length} file${rewrites.length === 1 ? '' : 's'} use var(--fluid) / var(--fluid-ui): ${flags.write ? 'rewritten to' : 'become'} var(--fluid-k).`)
+  if (uses.length) {
+    const groups = new Map()
+    for (const u of uses) groups.set(`${u.role} ${u.n}`, [...(groups.get(`${u.role} ${u.n}`) ?? []), u.file])
+    console.log(`- ${uses.length} damped type uses need a token each. One \`fluid add\` per size, then replace calc(N * var(--fluid-<role>)) with var(--<name>):`)
+    for (const [k, fs] of groups) {
+      const [role, n] = k.split(' ')
+      console.log(`    fluid add text-${role}-${n.replace('.', '-')} ${n}/<phone px> --role ${role}   ${c.dim(`(${[...new Set(fs)].join(', ')})`)}`)
+    }
   }
-  const det = detectProject(dirname(path))
-  const structure = { ...m.structure, output: { dir: det.outDir, stack: det.stack, integration: det.integration } }
-  const out = { $schema: SCHEMA_URL, ...minimalStructure(structure) }
-  const text = prettyJson(out) + '\n'
-  const settings = Object.entries(m.settings)
-  const snippet = settings.length ? `:root {\n${settings.map(([k, v]) => `  ${k}: ${num(v)};`).join('\n')}\n}` : null
-  console.log(c.bold('What moved:'))
-  for (const n of m.notes) console.log(`  - ${n}`)
-  console.log('')
-  console.log(c.bold('fluid.config.json (v2):'))
-  console.log(text)
-  if (snippet) {
-    console.log(c.bold("Settings your v1 config set — put these in your globals.css :root, next to your tokens:"))
-    console.log(snippet)
-    console.log('')
-  } else console.log(c.dim('Every v1 number you set matches a v2 default: no settings to carry over.\n'))
-  if (flags.write) {
-    const backup = path.replace(/\.json$/, '.v1.json')
-    copyFileSync(path, backup)
-    writeFileSync(path, text)
-    console.log(`${c.green('✓')} wrote ${relative(process.cwd(), path)} (v1 kept as ${relative(process.cwd(), backup)}); its $schema points at the published schema, so a local fluid.config.schema.json can go`)
-    console.log(`Next: add the settings above to your CSS, run ${c.bold('fluid generate')}, and replace your old fluid imports with the one ${c.bold("@import './fluid/fluid.css'")}.`)
-  } else console.log(c.dim('Dry run. Re-run with --write to replace fluid.config.json (the v1 file is kept as fluid.config.v1.json).'))
+  if (!flags.write) return void console.log(`\nNothing written. ${c.bold('fluid migrate --write')} saves it.`)
+  if (!existsSync(join(root, 'fluid.config.v2.json'))) copyFileSync(path, join(root, 'fluid.config.v2.json'))
+  writeFileSync(path, prettyJson(config) + '\n')
+  for (const [f, text] of rewrites) writeFileSync(join(root, f), text)
+  const p = loadProject(path)
+  for (const r of writeOutput(p, { force: true })) console.log(`${c.green('✓')} ${r.state === 'orphan' ? 'deleted' : 'wrote'} ${relative(process.cwd(), join(p.outDir, r.rel))}`)
+  console.log(`${c.green('✓')} migrated. The old config is fluid.config.v2.json; v2-only generated files (base.css, fluid.ts, cn.ts, runtime/) are yours to delete.`)
 }
