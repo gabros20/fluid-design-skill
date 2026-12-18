@@ -1,0 +1,22 @@
+{
+  "$schema": "https://unpkg.com/fluid-design-cli@3/skills/fluid-design/assets/fluid.config.schema.json",
+  "version": 3,
+  "mode": "frame",
+  "frame": { "width": 1680, "height": 1050 },
+  "phone": { "width": 390 },
+  "growUntil": "frame",
+  "tokens": {
+    "text-display": { "role": "display", "desktop": 80, "phone": 40 },
+    "text-heading": { "role": "display", "desktop": 48, "phone": 28 },
+    "text-stat":    { "role": "display", "desktop": 56, "phone": 32 },
+    "text-title":   { "role": "copy", "desktop": 24, "phone": 19 },
+    "text-lead":    { "role": "copy", "desktop": 20, "phone": 16 },
+    "text-body":    { "role": "copy", "desktop": 18, "phone": 15 },
+    "text-small":   { "role": "copy", "desktop": 14, "phone": 12 },
+    "space-section": { "role": "space", "desktop": 140, "phone": 56 },
+    "space-block":   { "role": "space", "desktop": 56, "phone": 24 },
+    "space-gap":     { "role": "space", "desktop": 28, "phone": 16 },
+    "space-card":    { "role": "space", "desktop": 36, "phone": 24 }
+  },
+  "output": { "dir": "engine", "styling": "css", "framework": "html", "prefix": "" }
+}

@@ -1,275 +1,145 @@
-/* fluid-design 2.1.0 · GENERATED from fluid.config.json — do not edit. Run `fluid generate`.
-   fluid.css — import this once, globally:
-     @import './fluid/fluid.css';
-   Then set any setting you want to change in your own :root (`fluid settings` lists them). */
+/* fluid-design 3.0.0 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
+   Import once, globally. Components read the tokens (font-size: var(--text-display)); they never
+   restate a size. Inside [data-fluid-fit] the sizes also fit the window height. */
 
-@import './base.css' layer(base);
+@property --text-display { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --text-heading { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --text-stat { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --text-title { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --text-lead { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --text-body { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --text-small { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --space-section { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --space-block { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --space-gap { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --space-card { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --fluid-gutter { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --fluid-k { syntax: '<length>'; inherits: true; initial-value: 0px; }
 
-/* Settings: every tuning number. Each one with a default is registered with it;
-   the optional ones stay unregistered, so unset means off (or falls back).
-   Override any of them in your own :root (`fluid settings` lists them) — no
-   regenerate. */
-@property --fluid-phone-base-width { syntax: '<number>'; inherits: true; initial-value: 390; }
-@property --fluid-phone-scale-min { syntax: '<number>'; inherits: true; initial-value: 0.82; }
-@property --fluid-phone-scale-max { syntax: '<number>'; inherits: true; initial-value: 1.1; }
-@property --fluid-phone-display-damping { syntax: '<number>'; inherits: true; initial-value: 0.85; }
-@property --fluid-phone-copy-damping { syntax: '<number>'; inherits: true; initial-value: 0.6; }
-@property --fluid-phone-container-width { syntax: '<number>'; inherits: true; initial-value: 560; }
-@property --fluid-phone-container-padding { syntax: '<number>'; inherits: true; initial-value: 24; }
-@property --fluid-phone-header-height { syntax: '<number>'; inherits: true; initial-value: 34; }
-@property --fluid-tablet-base-width { syntax: '<number>'; inherits: true; initial-value: 700; }
-@property --fluid-tablet-scale-min { syntax: '<number>'; inherits: true; initial-value: 1.1; }
-@property --fluid-tablet-scale-max { syntax: '<number>'; inherits: true; initial-value: 1.3; }
-@property --fluid-tablet-display-damping { syntax: '<number>'; inherits: true; initial-value: 0.85; }
-@property --fluid-tablet-copy-damping { syntax: '<number>'; inherits: true; initial-value: 0.6; }
-@property --fluid-tablet-container-width { syntax: '<number>'; inherits: true; initial-value: 1024; }
-@property --fluid-tablet-container-padding { syntax: '<number>'; inherits: true; initial-value: 32; }
-@property --fluid-landscape-base-width { syntax: '<number>'; inherits: true; initial-value: 780; }
-@property --fluid-landscape-scale-min { syntax: '<number>'; inherits: true; initial-value: 1; }
-@property --fluid-landscape-scale-max { syntax: '<number>'; inherits: true; initial-value: 1.2; }
-@property --fluid-landscape-display-damping { syntax: '<number>'; inherits: true; initial-value: 0.85; }
-@property --fluid-landscape-copy-damping { syntax: '<number>'; inherits: true; initial-value: 0.6; }
-@property --fluid-landscape-container-width { syntax: '<number>'; inherits: true; initial-value: 1024; }
-@property --fluid-landscape-container-padding { syntax: '<number>'; inherits: true; initial-value: 32; }
-@property --fluid-desktop-base-width { syntax: '<number>'; inherits: true; initial-value: 1440; }
-@property --fluid-desktop-base-height { syntax: '<number>'; inherits: true; initial-value: 900; }
-@property --fluid-desktop-fit-height { syntax: '<number>'; inherits: true; initial-value: 1; }
-@property --fluid-desktop-scale-min { syntax: '<number>'; inherits: true; initial-value: 0.58; }
-@property --fluid-desktop-display-damping { syntax: '<number>'; inherits: true; initial-value: 0.62; }
-@property --fluid-desktop-copy-damping { syntax: '<number>'; inherits: true; initial-value: 0.33; }
-@property --fluid-desktop-container-width { syntax: '<number>'; inherits: true; initial-value: 1680; }
-@property --fluid-desktop-container-padding { syntax: '<number>'; inherits: true; initial-value: 80; }
-@property --fluid-desktop-header-height { syntax: '<number>'; inherits: true; initial-value: 48; }
-@property --fluid-header-inset { syntax: '<number>'; inherits: true; initial-value: 24; }
-@property --_fluid-lo { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-hi { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-base-w { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-base-h { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-fit-h { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-min { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-max { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-knee { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-ui-min { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-cw { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-cw-grow { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-pad { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-display-d { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-display-floor { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-copy-d { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-copy-floor { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-in-grow { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-in-shrink { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-max-l { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-min-l { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-max-x { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-min-x { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-in-ui { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-ui-max { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-ui-min-l { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-ui-min-x { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --_fluid-m-fluid { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --_fluid-m-display { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --_fluid-m-copy { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --_fluid-m-ui { syntax: '<length>'; inherits: false; initial-value: 0px; }
+/* 1. Static sizes, the drawn size in rem: what a browser without min() (before 2020) keeps. */
 
-/* phone — portrait phones: your phone design frame (default 390 wide) (the default band) */
-:root,
-.fluid-scope,
-[data-fluid-scope],
-[class*="fluid-grow-until-"],
-[class*="fluid-ui-grow-until-"],
-[class*="fluid-shrink-until-"],
-[class~="fluid-off"],
-[class~="fluid-off!"],
-[class~="!fluid-off"],
-[class*=":fluid-off "],
-[class$=":fluid-off"],
-[class*=":fluid-off! "],
-[class$=":fluid-off!"],
-[class*=":!fluid-off "],
-[class$=":!fluid-off"],
-[class*="[--fluid-"] {
-  --fluid-build: "2.1.0+174db8f4";
-  --_fluid-lo: 0;
-  --_fluid-hi: 600;
-  --_fluid-base-w: max(1, var(--fluid-phone-base-width, 390));
-  --_fluid-base-h: var(--_fluid-base-w);
-  --_fluid-fit-h: 0;
-  --_fluid-min: var(--fluid-phone-scale-min, 0.82);
-  --_fluid-max: var(--fluid-phone-scale-max, 1.1);
-  --_fluid-knee: var(--_fluid-min-x);
-  --_fluid-ui-min: var(--_fluid-min-x);
-  --_fluid-display-d: var(--fluid-phone-display-damping, 0.85);
-  --_fluid-display-floor: 0;
-  --_fluid-copy-d: var(--fluid-phone-copy-damping, 0.6);
-  --_fluid-copy-floor: 0;
-  --_fluid-cw: var(--fluid-phone-container-width, 560);
-  --_fluid-cw-grow: 0;
-  --_fluid-pad: var(--fluid-phone-container-padding, 24);
-  --_fluid-header-row: calc(var(--fluid-phone-header-height, 34) * 1px);
+:root {
+  --fluid-build: "3.0.0+4cc175f9";
+  --fluid-k: 0.0625rem;
+  --fluid-page-max: 105rem;
+  --fluid-screen: 100vh;
+  --text-display: 2.5rem;
+  --text-heading: 1.75rem;
+  --text-stat: 2rem;
+  --text-title: 1.1875rem;
+  --text-lead: 1rem;
+  --text-body: 0.9375rem;
+  --text-small: 0.75rem;
+  --space-section: 3.5rem;
+  --space-block: 1.5rem;
+  --space-gap: 1rem;
+  --space-card: 1.5rem;
+  --fluid-gutter: 1.25rem;
 }
 
-/* the formulas, written once — every band only changes the parameters above */
-:root,
-.fluid-scope,
-[data-fluid-scope],
-[class*="fluid-grow-until-"],
-[class*="fluid-ui-grow-until-"],
-[class*="fluid-shrink-until-"],
-[class~="fluid-off"],
-[class~="fluid-off!"],
-[class~="!fluid-off"],
-[class*=":fluid-off "],
-[class$=":fluid-off"],
-[class*=":fluid-off! "],
-[class$=":fluid-off!"],
-[class*=":!fluid-off "],
-[class$=":!fluid-off"],
-[class*="[--fluid-"] {
-  --_fluid-in-grow: calc(min(1, max(0, var(--fluid-grow-until, -1) - var(--_fluid-lo) + 1)) * min(1, max(0, var(--_fluid-hi) - var(--fluid-grow-until, -1))));
-  --_fluid-in-shrink: calc(min(1, max(0, var(--fluid-shrink-until, -1) - var(--_fluid-lo) + 1)) * min(1, max(0, var(--_fluid-hi) - var(--fluid-shrink-until, -1))));
-  --_fluid-max-l: min(var(--_fluid-max), calc(var(--fluid-grow-until, -1) / var(--_fluid-base-w) + (1 - var(--_fluid-in-grow)) * 1000000));
-  --_fluid-min-l: max(var(--_fluid-min), calc(var(--fluid-shrink-until, -1) / var(--_fluid-base-w) * var(--_fluid-in-shrink)));
-  --_fluid-max-x: calc(var(--_fluid-max-l) + (1 - var(--_fluid-max-l)) * var(--fluid-off, 0));
-  --_fluid-min-x: calc(var(--_fluid-min-l) + (1 - var(--_fluid-min-l)) * var(--fluid-off, 0));
-  --_fluid-w: calc(100vw * 1000 / var(--_fluid-base-w));
-  --_fluid-h: calc(100svh * 1000 / var(--_fluid-base-h) + (1 - var(--_fluid-fit-h)) * 1e9px);
-  --fluid: calc(max(calc(var(--_fluid-min-x) * 1000px), min(var(--_fluid-h), var(--_fluid-w), calc(var(--_fluid-max-x) * 1000px))) / 1000);
-  --fluid-z: calc(max(calc(var(--_fluid-min-x) * 1000px), min(calc(var(--_fluid-h) * var(--fluid-zoom, 1)), calc(var(--_fluid-w) * var(--fluid-zoom, 1)), calc(var(--_fluid-max-x) * 1000px))) / 1000);
-  --fluid-display: calc(max(calc(var(--fluid-z) * 1000), calc(var(--_fluid-display-d) * max(calc(var(--fluid-z) * 1000), calc(var(--_fluid-knee) * 1000px)) + (1 - var(--_fluid-display-d)) * 1000px), calc(var(--_fluid-display-floor) * 1000px)) / 1000);
-  --fluid-copy: calc(max(calc(var(--fluid-z) * 1000), calc(var(--_fluid-copy-d) * max(calc(var(--fluid-z) * 1000), calc(var(--_fluid-knee) * 1000px)) + (1 - var(--_fluid-copy-d)) * 1000px), calc(var(--_fluid-copy-floor) * 1000px)) / 1000);
-  --_fluid-in-ui: calc(min(1, max(0, var(--fluid-ui-grow-until, -1) - var(--_fluid-lo) + 1)) * min(1, max(0, var(--_fluid-hi) - var(--fluid-ui-grow-until, -1))));
-  --_fluid-ui-max: min(var(--_fluid-max-x), calc(var(--fluid-ui-grow-until, -1) / var(--_fluid-base-w) + (1 - var(--_fluid-in-ui)) * 1000000));
-  --_fluid-ui-min-l: max(var(--_fluid-ui-min), calc(var(--fluid-shrink-until, -1) / var(--_fluid-base-w) * var(--_fluid-in-shrink)));
-  --_fluid-ui-min-x: calc(var(--_fluid-ui-min-l) + (1 - var(--_fluid-ui-min-l)) * var(--fluid-off, 0));
-  --fluid-ui: calc(max(calc(var(--_fluid-ui-min-x) * 1000px), min(var(--_fluid-w), max(1000px, var(--_fluid-h)), calc(var(--_fluid-ui-max) * 1000px))) / 1000);
-  --fluid-container-width: max(calc(var(--_fluid-cw) * var(--_fluid-cw-grow) * 1px), calc(var(--_fluid-cw) * var(--fluid)));
-  --fluid-container-padding: max(calc(var(--_fluid-pad) * var(--fluid)), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-  --fluid-safe-top: env(safe-area-inset-top, 0px);
-  --fluid-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --fluid-browser-bar: calc(100lvh - 100svh);
-  --fluid-header-h: calc(var(--fluid-header-inset, 24) * var(--fluid) + var(--fluid-safe-top) + var(--_fluid-header-row));
-  --_fluid-m-fluid: calc(var(--fluid) * 1000);
-  --_fluid-m-display: calc(var(--fluid-display) * 1000);
-  --_fluid-m-copy: calc(var(--fluid-copy) * 1000);
-  --_fluid-m-ui: calc(var(--fluid-ui) * 1000);
-}
-
-/* tablet — 600px and wider: the phone design, scaled up */
-@media (min-width: 600px) {
-  :root,
-  .fluid-scope,
-  [data-fluid-scope],
-  [class*="fluid-grow-until-"],
-  [class*="fluid-ui-grow-until-"],
-  [class*="fluid-shrink-until-"],
-  [class~="fluid-off"],
-  [class~="fluid-off!"],
-  [class~="!fluid-off"],
-  [class*=":fluid-off "],
-  [class$=":fluid-off"],
-  [class*=":fluid-off! "],
-  [class$=":fluid-off!"],
-  [class*=":!fluid-off "],
-  [class$=":!fluid-off"],
-  [class*="[--fluid-"] {
-    --_fluid-lo: 600;
-    --_fluid-hi: 1024;
-    --_fluid-base-w: max(1, var(--fluid-tablet-base-width, 700));
-    --_fluid-min: var(--fluid-tablet-scale-min, 1.1);
-    --_fluid-max: var(--fluid-tablet-scale-max, 1.3);
-    --_fluid-display-d: var(--fluid-tablet-display-damping, 0.85);
-    --_fluid-copy-d: var(--fluid-tablet-copy-damping, 0.6);
-    --_fluid-cw: var(--fluid-tablet-container-width, 1024);
-    --_fluid-pad: var(--fluid-tablet-container-padding, 32);
-    --_fluid-header-row: calc(var(--fluid-tablet-header-height, var(--fluid-phone-header-height, 34)) * 1px);
-  }
-}
-
-/* landscape — a phone on its side (500px tall or less): the phone design, scaled a bit */
-@media (orientation: landscape) and (max-height: 500px) {
-  :root,
-  .fluid-scope,
-  [data-fluid-scope],
-  [class*="fluid-grow-until-"],
-  [class*="fluid-ui-grow-until-"],
-  [class*="fluid-shrink-until-"],
-  [class~="fluid-off"],
-  [class~="fluid-off!"],
-  [class~="!fluid-off"],
-  [class*=":fluid-off "],
-  [class$=":fluid-off"],
-  [class*=":fluid-off! "],
-  [class$=":fluid-off!"],
-  [class*=":!fluid-off "],
-  [class$=":!fluid-off"],
-  [class*="[--fluid-"] {
-    --_fluid-lo: 0;
-    --_fluid-hi: 1024;
-    --_fluid-base-w: max(1, var(--fluid-landscape-base-width, 780));
-    --_fluid-min: var(--fluid-landscape-scale-min, 1);
-    --_fluid-max: var(--fluid-landscape-scale-max, 1.2);
-    --_fluid-display-d: var(--fluid-landscape-display-damping, 0.85);
-    --_fluid-copy-d: var(--fluid-landscape-copy-damping, 0.6);
-    --_fluid-cw: var(--fluid-landscape-container-width, 1024);
-    --_fluid-pad: var(--fluid-landscape-container-padding, 32);
-    --_fluid-header-row: calc(var(--fluid-landscape-header-height, var(--fluid-phone-header-height, 34)) * 1px);
-  }
-}
-
-/* desktop — 1024px and wider: your desktop design frame (default 1440×900) */
 @media (min-width: 1024px) {
-  :root,
-  .fluid-scope,
-  [data-fluid-scope],
-  [class*="fluid-grow-until-"],
-  [class*="fluid-ui-grow-until-"],
-  [class*="fluid-shrink-until-"],
-  [class~="fluid-off"],
-  [class~="fluid-off!"],
-  [class~="!fluid-off"],
-  [class*=":fluid-off "],
-  [class$=":fluid-off"],
-  [class*=":fluid-off! "],
-  [class$=":fluid-off!"],
-  [class*=":!fluid-off "],
-  [class$=":!fluid-off"],
-  [class*="[--fluid-"] {
-    --_fluid-lo: 1024;
-    --_fluid-hi: 1000000;
-    --_fluid-base-w: max(1, var(--fluid-desktop-base-width, 1440));
-    --_fluid-base-h: max(1, var(--fluid-desktop-base-height, 900));
-    --_fluid-fit-h: var(--fluid-desktop-fit-height, 1);
-    --_fluid-min: var(--fluid-desktop-scale-min, 0.58);
-    --_fluid-max: var(--fluid-desktop-scale-max, 1000000);
-    --_fluid-knee: calc(1024 / var(--_fluid-base-w));
-    --_fluid-ui-min: 0;
-    --_fluid-display-d: var(--fluid-desktop-display-damping, 0.62);
-    --_fluid-display-floor: var(--fluid-desktop-display-floor, 0);
-    --_fluid-copy-d: var(--fluid-desktop-copy-damping, 0.33);
-    --_fluid-copy-floor: var(--fluid-desktop-copy-floor, 0);
-    --_fluid-cw: var(--fluid-desktop-container-width, 1680);
-    --_fluid-cw-grow: 1;
-    --_fluid-pad: var(--fluid-desktop-container-padding, 80);
-    --_fluid-header-row: calc(var(--fluid-desktop-header-height, 48) * var(--fluid-ui));
+  :root {
+    --text-display: 5rem;
+    --text-heading: 3rem;
+    --text-stat: 3.5rem;
+    --text-title: 1.5rem;
+    --text-lead: 1.25rem;
+    --text-body: 1.125rem;
+    --text-small: 0.875rem;
+    --space-section: 8.75rem;
+    --space-block: 3.5rem;
+    --space-gap: 1.75rem;
+    --space-card: 2.25rem;
+    --fluid-gutter: 5rem;
   }
 }
 
-/* Settings apply to a subtree too: put class="fluid-scope" on an
-   element and set any --fluid-* setting on it. */
+/* 2. Fluid sizes (frame mode), where min()/max() and vw work. */
 
-/* The page container: centred, max width and side padding from the active band.
-   Apply once per section, to that section's own inner wrapper. */
-.fluid-container {
-  width: 100%;
-  margin-inline: auto;
-  max-width: var(--fluid-container-width);
-  padding-inline: var(--fluid-container-padding);
+@supports (width: min(1px, 1vw)) {
+  :root {
+    --text-display: clamp(2.05rem, 0.375rem + 8.7179vw, 3.25rem);
+    --text-heading: clamp(1.435rem, 0.2625rem + 6.1026vw, 2.275rem);
+    --text-stat: clamp(1.64rem, 0.3rem + 6.9744vw, 2.6rem);
+    --text-title: clamp(0.9737rem, 0.475rem + 2.9231vw, 1.5437rem);
+    --text-lead: clamp(0.82rem, 0.4rem + 2.4615vw, 1.3rem);
+    --text-body: clamp(0.7687rem, 0.375rem + 2.3077vw, 1.2188rem);
+    --text-small: clamp(0.615rem, 0.3rem + 1.8462vw, 0.975rem);
+    --space-section: clamp(2.87rem, 14.359vw, 4.55rem);
+    --space-block: clamp(1.23rem, 6.1538vw, 1.95rem);
+    --space-gap: clamp(0.82rem, 4.1026vw, 1.3rem);
+    --space-card: clamp(1.23rem, 6.1538vw, 1.95rem);
+    --fluid-gutter: clamp(1.025rem, 5.1282vw, 1.625rem);
+    --fluid-k: calc(clamp(51.25rem, 256.4103vw, 81.25rem) / 1000);
+  }
+  @media (min-width: 1024px) {
+    :root {
+      --text-display: min(max(4.7619vw, 1.9rem + 2.9524vw), 5rem);
+      --text-heading: min(max(2.8571vw, 1.14rem + 1.7714vw), 3rem);
+      --text-stat: min(max(3.3333vw, 1.33rem + 2.0667vw), 3.5rem);
+      --text-title: min(max(1.4286vw, 1.005rem + 0.4714vw), 1.5rem);
+      --text-lead: min(max(1.1905vw, 0.8375rem + 0.3929vw), 1.25rem);
+      --text-body: min(max(1.0714vw, 0.7537rem + 0.3536vw), 1.125rem);
+      --text-small: min(max(0.8333vw, 0.5862rem + 0.275vw), 0.875rem);
+      --space-section: min(8.3333vw, 8.75rem);
+      --space-block: min(3.3333vw, 3.5rem);
+      --space-gap: min(1.6667vw, 1.75rem);
+      --space-card: min(2.1429vw, 2.25rem);
+      --fluid-gutter: min(4.7619vw, 5rem);
+      --fluid-k: calc(min(59.5238vw, 62.5rem) / 1000);
+      --fluid-screen: min(62.5vw, 65.625rem);
+    }
+  }
 }
-/* Full bleed out of the container: reaches the window's edges and pads back in,
-   so the content still lines up with the container's (a carousel track). */
-.fluid-bleed-x {
-  --_fluid-bleed: calc(var(--fluid-container-padding) + max(0px, (100vw - var(--fluid-container-width)) / 2));
-  margin-inline: calc(var(--_fluid-bleed) * -1);
-  padding-inline: var(--_fluid-bleed);
+
+/* 3. One screen is the small viewport (it does not move with the iOS toolbar). */
+
+@supports (height: 1svh) {
+  :root {
+    --fluid-screen: 100svh;
+  }
+}
+
+@supports (width: min(1px, 1vw)) and (height: 1svh) {
+  @media (min-width: 1024px) {
+    :root {
+      --fluid-screen: min(62.5vw, 65.625rem);
+    }
+  }
+}
+
+/* 4. The height arm: a [data-fluid-fit] section (a hero, a pinned scene's stage) fits the window's
+   height too, so it stays one screen on a short window. Desktop band only. */
+
+@supports (width: min(1px, 1vw)) and (height: 1svh) {
+  @media (min-width: 1024px) {
+    [data-fluid-fit] {
+      --text-display: min(max(min(4.7619vw, 7.619svh), min(1.9rem + 2.9524vw, 1.9rem + 4.7238svh)), 5rem);
+      --text-heading: min(max(min(2.8571vw, 4.5714svh), min(1.14rem + 1.7714vw, 1.14rem + 2.8343svh)), 3rem);
+      --text-stat: min(max(min(3.3333vw, 5.3333svh), min(1.33rem + 2.0667vw, 1.33rem + 3.3067svh)), 3.5rem);
+      --text-title: min(max(min(1.4286vw, 2.2857svh), min(1.005rem + 0.4714vw, 1.005rem + 0.7543svh)), 1.5rem);
+      --text-lead: min(max(min(1.1905vw, 1.9048svh), min(0.8375rem + 0.3929vw, 0.8375rem + 0.6286svh)), 1.25rem);
+      --text-body: min(max(min(1.0714vw, 1.7143svh), min(0.7537rem + 0.3536vw, 0.7537rem + 0.5657svh)), 1.125rem);
+      --text-small: min(max(min(0.8333vw, 1.3333svh), min(0.5862rem + 0.275vw, 0.5862rem + 0.44svh)), 0.875rem);
+      --space-section: min(min(8.3333vw, 13.3333svh), 8.75rem);
+      --space-block: min(min(3.3333vw, 5.3333svh), 3.5rem);
+      --space-gap: min(min(1.6667vw, 2.6667svh), 1.75rem);
+      --space-card: min(min(2.1429vw, 3.4286svh), 2.25rem);
+      --fluid-gutter: min(min(4.7619vw, 7.619svh), 5rem);
+      --fluid-k: calc(min(min(59.5238vw, 95.2381svh), 62.5rem) / 1000);
+      --fluid-screen: min(min(62.5vw, 100svh), 65.625rem);
+    }
+  }
+}
+
+/* 5. The page container. Physical properties and a plain class: nothing here needs a newer browser. */
+
+.fluid-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--fluid-page-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--fluid-gutter);
+  padding-right: var(--fluid-gutter);
 }

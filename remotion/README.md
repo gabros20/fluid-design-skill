@@ -1,6 +1,6 @@
 # remotion — hero animation
 
-The hero animation for the **fluid-design** skill's site. 16:9, ~80s (ten scenes, see [`STORYBOARD.md`](STORYBOARD.md)), loops.
+The hero animation for the **fluid-design** skill's site. 16:9, ~70s (eight scenes, see [`STORYBOARD.md`](STORYBOARD.md)), loops.
 
 The palette in [`src/theme.ts`](src/theme.ts) mirrors `site/index.html`'s `:root` tokens
 exactly, so the video reads as part of the page in both light and dark.
@@ -17,12 +17,12 @@ Render the two theme variants + poster stills into the site (paths are relative 
 ```bash
 npx remotion render hero-light ../site/assets/hero-light.mp4 --codec=h264 --crf=23
 npx remotion render hero-dark  ../site/assets/hero-dark.mp4  --codec=h264 --crf=23
-npx remotion still hero-light ../site/assets/hero-light-poster.png --frame=432
-npx remotion still hero-dark  ../site/assets/hero-dark-poster.png  --frame=432
+npx remotion still hero-light ../site/assets/hero-light-poster.png --frame=712
+npx remotion still hero-dark  ../site/assets/hero-dark-poster.png  --frame=712
 ```
 
 The page (`site/index.html`) swaps `hero-{light,dark}.mp4` on theme change and falls back to
-the poster PNG (and to the CSS arc diagram) when video/motion is unavailable. Pick the poster
+the poster PNG (and to the static CSS diagram) when video/motion is unavailable. Pick the poster
 `--frame` on the most representative diagram beat, not frame 0.
 
 Rendered videos are multi-megabyte binaries. If `git push` fails with HTTP 400, raise the buffer

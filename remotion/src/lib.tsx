@@ -23,12 +23,22 @@ export const morph = (frame: number, start: number, len: number) =>
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-// --- the engine's maths (default desktop settings), used only to tick readouts between the
-// held states; every held state is checked against `fluid explain`. ---
-export const unitAt = (W: number, H: number) => Math.max(0.58, Math.min(W / 1440, H / 900));
-export const damp = (u: number, d: number) => (u >= 1 ? u : 1 - d * (1 - u));
+// --- the v3 model (frame mode, the default config: frame 1680×1050), used only to tick readouts
+// between held states; every held state is checked against `fluid explain` (see STORYBOARD.md). ---
+export const FRAME_W = 1680;
+export const FRAME_H = 1050;
+/** One drawn px in CSS px on the desktop band: the width ratio, held at the frame (growUntil
+ * "frame"); inside [data-fluid-fit] also capped by the height ratio. */
+export const ratio = (W: number, H = FRAME_H, fit = false) =>
+  Math.min(1, W / FRAME_W, fit ? H / FRAME_H : Infinity);
+/** A type role's share of the drawn size: (1 − d) of it stays in rem, d follows the window. */
+export const DISPLAY = 0.62;
+export const COPY = 0.33;
+export const typeR = (r: number, d: number) => 1 - d * (1 - r);
 export const f4 = (n: number) => n.toFixed(4);
+export const f3 = (n: number) => n.toFixed(3);
 export const f1 = (n: number) => n.toFixed(1);
+export const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 // --- theme context ---
 const ThemeCtx = createContext<Theme | null>(null);

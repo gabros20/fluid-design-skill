@@ -1,52 +1,49 @@
 # fluid-design
 
-> Viewport-fluid layouts that scale as one drawing. Installs as an agent skill; the same `fluid` CLI also runs by hand (npm or a standalone binary).
+> Size a website from its design frame, with CSS that holds in every browser. Installs as an agent skill; the same `fluid` CLI also runs by hand (npm `fluid-design-cli` or a standalone binary).
 
-fluid-design puts a website on one unit. `--fluid` is 1px at your design frame (the artboard: the frame the designer draws in) and grows and shrinks with the window, following whichever axis is tighter: `min(W / base-width, H / base-height)`, floored at 0.58. Read the frame sizes off the design; the defaults are only fallbacks. The desktop frame goes in your `:root` as `--fluid-desktop-base-width` / `--fluid-desktop-base-height` (default 1440×900; for a 1680×1050 frame set 1680 / 1050, or run `fluid init --desktop 1680x1050`), the phone frame as `--fluid-phone-base-width` (default 390; a 402-wide iPhone 16 Pro frame is 402). `--fluid-desktop-container-width` (default 1680, drawn px) caps the content box and `--fluid-desktop-container-padding` (default 80) is the side margin; changing the gutter later is that one setting. Every drawn number is written as number × unit (`lg:fluid-py-120` in Tailwind v4, `calc(120 * var(--fluid))` in CSS, `fd.fluid(120)` in SCSS, `fluid(120)` in StyleX), so the page is pixel-exact at the design frame and a proportional copy on every other window: a section drawn 900 tall is exactly one screen when height is the tighter axis. To follow the width only, set `--fluid-desktop-fit-height: 0`: a short laptop then shows the design at full size and scrolls, and a wide, short monitor fills its width instead of leaving side margins. Keep the default (1) for sections drawn to fill one screen. The mobile bands always follow the width only.
+fluid-design 3 turns the sizes a designer drew into CSS custom properties. Each size is a named token with its desktop and phone value as drawn (`fluid add text-hero 120/48 --role display` → `--text-hero`). The desktop frame defaults to 1680×1050 and is configurable (`fluid init --frame 1440x900`); the phone frame defaults to 390; an optional tablet frame has its own width and breakpoint. Three modes produce the same token names: `frame` (the default: a proportional copy of the frame on desktop, exact at its width, type damped so it shrinks less than the layout), `range` (a linear clamp between the phone and frame widths) and `static` (rem values per band). Sizes stop growing at the frame by default (`growUntil: "frame"`), at a set width (`1920`) or never (`"none"`). `--fluid-k` is one drawn px for numbers that are not tokens: `calc(24 * var(--fluid-k))`.
 
-Status: tested on Next.js only. The scale was built and tuned on a production Next.js (App Router) + Tailwind v4 site; the other stacks (CSS, SCSS, StyleX) and frameworks (Vite, Astro, plain HTML) generate correctly and pass the pack's tests and examples, but no production site runs on them yet.
+The page follows the window's width. The height counts only inside `[data-fluid-fit]`: put it on a hero or a pinned scroll scene's stage, give the section `min-height: var(--fluid-screen)`, and the content fits one screen on any window shape. `fluid.css` is layered so it never collapses: plain rem sizes first, the fluid sizes inside `@supports (width: min(1px, 1vw))`, `--fluid-screen: 100svh` inside `@supports (height: 1svh)`, and the height arm inside both. Size tokens are registered with `@property` as `<length>`, which keeps a height-only resize nearly free. Sizes are rem-based, so a reader's larger default font applies; `"zoom": true` adds a head script (`zoom.classic.js`, `FluidHead.astro` with its CSP hash, `FluidHead.tsx` with a nonce) so text grows with browser zoom (WCAG 1.4.4).
 
-Bands are ranges of window sizes, each scaling its own design: phone (390 frame), tablet (600+), landscape (a phone on its side, 500 tall or less) and desktop (1024+). With no tablet or landscape frame (the normal case) the phone design runs full width with a 32 gutter; set `--fluid-tablet-container-width: 560; --fluid-tablet-container-padding: 24;` (same for `landscape`) for a centred phone column instead. The container padding never drops below the safe-area inset, so a landscape phone under `viewport-fit=cover` clears the notch. Type roles (`--fluid-display` for headlines, `--fluid-copy` for body and labels, custom roles) shrink less than the layout; damping is how much a role shrinks with it (1 = as much as the layout, 0 = never below its drawn size), and below the desktop breakpoint type holds its size. Role box utilities size a control on its label's role: `fluid-copy-14/20` text in a `fluid-copy-h-56 fluid-copy-px-24` button (`-h`, `-w`, `-size`, `-p`, `-px`, `-py`, `-gap` on every role). `fluid-bleed-x` takes a strip inside a `fluid-container` to the window edges while its content stays aligned (a carousel track). `--fluid-ui` keeps the header and nav usable on short windows. Limits (`fluid-grow-until-1680`, `fluid-shrink-until-1280`, `fluid-ui-grow-until-1680`, `fluid-off`) stop part of a page from scaling and make it a scope (part of the page with its own settings).
-
-Structure (which rules exist) lives in a small `fluid.config.json`; change it and regenerate. Settings (the 43 numbers) are CSS variables with registered defaults in your own `:root`; they apply live. `fluid settings` lists every one with its default; `output.editor: true` also writes VS Code autocomplete (`fluid.css-data.json`) and `settings.reference.css`. `fluid init` adds a `"fluid": "npx fluid-design-cli@2"` npm script, so a team and CI run `npm run fluid -- check` without the skill. The CLI: `init`, `generate`, `check`, `settings`, `explain` (with `--url` for a live-page verdict: OK / STALE / MISMATCH / V1 / MISSING), `probe`, `migrate`, `calc`, `verify`, `audit`. It contains no animation. Claude Code is the reference host; it's plain Agent Skills format (agentskills.io), so it installs on Codex, Cursor, Antigravity, opencode, Grok Build, and Hermes too.
+Stacks: frameworks `html`, `astro`, `next`; stylings `css`, `scss` (`@use '<path>/fluid'` loads the generated `_index.scss`: `token()`, `k()`, band mixins), `modules` (CSS Modules read the custom properties) and `tailwind` (Tailwind 4 theme values such as `text-hero`, `py-section`, `px-fluid-gutter`, `min-h-fluid-screen`, and the `fluid-desktop:` / `fluid-phone:` variants; Tailwind projects get the `fluid-` prefix). The CLI: `init`, `add`, `generate`, `check`, `explain <W>x<H>`, `audit`, `verify <url>` (Chromium, Firefox and WebKit against the model), `migrate` (from fluid-design 2). Exit codes: 0 fine, 1 a check failed, 2 a usage or config error. It contains no animation and never writes `transform`, `translate`, `scale`, `opacity`, `overflow` or `will-change`, so it works next to the scroll-animation pack. It is plain Agent Skills format (agentskills.io): Claude Code, Codex, Cursor, Antigravity, opencode, Grok Build and Hermes.
 
 ## Install
 
-- npm/skills.sh: `npx skills add gabros20/fluid-design-skill`
-- Clone + installer (per-host targets: claude | codex | cursor | antigravity | opencode | grok | hermes | agents | all): `git clone https://github.com/gabros20/fluid-design-skill && cd fluid-design-skill && ./install.sh codex`
+- skills.sh: `npx skills add gabros20/fluid-design-skill`
+- Clone + installer (targets: claude | codex | cursor | antigravity | opencode | grok | hermes | agents | all): `git clone https://github.com/gabros20/fluid-design-skill && cd fluid-design-skill && ./install.sh codex`
 - Manual copy: `cp -R skills/fluid-design ~/.claude/skills/fluid-design`
-- The CLI in a Node project, no install: `npx fluid-design-cli@2 init`
+- The CLI in a Node project, no install: `npx fluid-design-cli@3 init`
 - The CLI without Node: `curl -fsSL https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/install-cli.sh | sh` (Windows: `install-cli.ps1`), then `fluid init`
 
 ## Docs
 
-- [README.md](https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/README.md): overview, install, workflow, and repository map.
-- [skills/fluid-design/SKILL.md](https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/skills/fluid-design/SKILL.md): runtime router, universal invariants, workflow, artifact contract, and completion gates.
-- [docs/installation.md](https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/docs/installation.md): installation and verification by client.
-- [docs/usage.md](https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/docs/usage.md): the by-hand guide: init, tuning, generate --watch, CI, explain and verify.
-- [docs/recipes.md](https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/docs/recipes.md): representative starting prompts and setups.
+- [README.md](https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/README.md): overview, install, stacks, the CLI, browser support and cost.
+- [skills/fluid-design/SKILL.md](https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/skills/fluid-design/SKILL.md): the runtime router: workflow, routing by stack and by task, invariants, commands.
+- [docs/installation.md](https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/docs/installation.md): every channel, pinning, upgrading, uninstall.
+- [docs/usage.md](https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/docs/usage.md): the by-hand guide, from `fluid init` to CI.
+- [docs/recipes.md](https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/docs/recipes.md): common tasks with a prompt and the commands.
 
 ## Reference inventory (`skills/fluid-design/references/`)
 
-- `preflight.md` — the decisions to settle before any code (stack, design frames, bands, container, roles), each with a default and a detection hint. Always first.
-- `config.md` — generated: every `fluid.config.json` key and every `--fluid-*` setting with its default.
-- `fluid-scale.md` — the model and maths of the base unit: drawn number × unit, the two axes, precision, the design frame, the ceiling, settings vs structure.
-- `units.md` — type roles and damping (where type holds its size), the ui unit, the header height, the container units, adding a role.
-- `bands.md` — phone, tablet, landscape and desktop: switches, continuity, full width by default, a designed tablet.
-- `limits-and-scopes.md` — one scale per page; limits (a part stops scaling at a window width) and scopes (a part with its own settings).
-- `browser-zoom.md` — WCAG 1.4.4: the head script, CSP, detection, the mobile handover.
-- `contract.md` — the checked vocabulary: browser floor per stack, utilities and band variants, SCSS/StyleX API, `fluid.ts` exports, what motion code reads.
-- `section-recipe.md` — the per-section checklist and shipped anatomy.
-- `frame-and-gutter.md` — the container: one box, the content budget, `cqw` escapes.
-- `typography.md` — choosing a type unit by what its box does, `/lh`, `em` tracking, fonts, browser zoom.
-- `media.md` — images, inline SVG and `<video>` sized and reserved in fluid units; Safari SVG rules.
-- `tokens-and-theming.md` — where tokens live next to the settings, and the traps that compile clean and render wrong.
-- `stacks.md` — Tailwind v4, CSS and CSS Modules, SCSS, StyleX.
-- `brownfield-migration.md` — `fluid migrate` for v1 projects, route-by-route conversion, keeping an existing `cn`.
-- `ios-safari.md` — `svh`/`lvh`/`dvh`, safe areas, the iOS 26 toolbar tint, sticky killers.
-- `performance.md` — the render budget: resize cost, image `sizes` on a page that grows, fonts.
-- `verification.md` — the tiers, the viewport matrix, the stale-stylesheet diagnosis.
+- `start.md` — the first pass on any project: what to look at, the questions that decide the setup, the commands that create it.
+- `config.md` — generated: every `fluid.config.json` key with its default.
+- `frame.md` — reading the frame and the sizes off a design file, and what every frame number changes.
+- `modes.md` — what frame, range and static compute, when to choose each, what each costs.
+- `tokens.md` — naming and using tokens, the system properties, one-off drawn numbers, sizes in JavaScript, DTCG files as the source.
+- `fit.md` — the height arm, pinned scroll scenes, svh/lvh/dvh on iOS and Android.
+- `fallbacks.md` — the rules that keep a page intact without a CSS feature, and how `fluid.css` follows them.
+- `accessibility.md` — reader font size, browser zoom compensation, WCAG 1.4.4 and 1.4.10 checks.
+- `performance.md` — measured cost per mode and pattern on resize, scroll, first render and animation.
+- `media.md` — images, SVG and video that scale without layout shift or oversized downloads.
+- `layout.md` — sections, the page container, grids, edge-to-edge strips, where container queries belong.
+- `stack-html.md`, `stack-astro.md`, `stack-next.md` — wiring per framework.
+- `styling.md` — CSS, Sass helpers, CSS Modules and the Tailwind 4 theme, with the traps of each.
+- `contract.md` — everything fluid-design puts into a project, and the CLI's exit codes.
+- `verification.md` — the CLI gates, the browser comparison, the window matrix, a stale stylesheet.
+- `migration.md` — fluid-design 2 to 3, and converting hand-written px, rem, `clamp()` and vw sizes.
+- `SOURCES.md` — where the numbers and rules come from.
 
 ## Optional
 
-- [Visual guide](https://fluid-design-skill.vercel.app): the unit, your design frame, a live demo of the real engine, bands, type damping, limits, structure vs settings, the CLI, stacks, proof, and install on one page.
+- [Visual guide](https://fluid-design-skill.vercel.app): tokens, modes, your frame, a live demo of the generated CSS, the height arm, fallbacks, stacks, the CLI, cost, and install on one page.

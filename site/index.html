@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7fa">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12151d">
-<title>fluid-design — Viewport-fluid layouts that scale as one drawing</title>
-<meta name="description" content="fluid-design is an agent skill and a CLI that put a website on one viewport-fluid unit: every drawn number is written as number × unit, 1px at your design frame, so the page stays a proportional copy of the design at every window size. The design frame is the desktop frame your designer draws on (1440×900 by default). Generates for Tailwind v4, CSS, SCSS and StyleX.">
+<title>fluid-design — Size a website from its design frame</title>
+<meta name="description" content="fluid-design is an agent skill and a CLI that size a website from its design frame: the sizes in the design become CSS tokens, so the desktop page is a proportional copy of the frame (1680×1050 by default), one-screen sections fit the window's height, and older browsers get the drawn sizes instead of a broken page. For HTML, Astro and Next.js with CSS, Sass, CSS Modules or Tailwind 4.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://fluid-design-skill.vercel.app/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
 <meta property="og:type" content="website">
-<meta property="og:title" content="fluid-design — Viewport-fluid layouts that scale as one drawing">
-<meta property="og:description" content="One unit, 1px at your design frame, following whichever window axis is tighter. A design drawn on a 1440×900 frame (or your own size) stays pixel-exact at that size and a proportional copy on every other window. Agent skill + fluid CLI for Tailwind v4, CSS, SCSS and StyleX.">
+<meta property="og:title" content="fluid-design — Size a website from its design frame">
+<meta property="og:description" content="The sizes in your design become CSS tokens: a proportional copy of the frame on every laptop, heroes that stay one screen, and fallbacks that hold in old browsers. Agent skill + fluid CLI for HTML, Astro and Next.js.">
 <meta property="og:url" content="https://fluid-design-skill.vercel.app/">
 <meta property="og:image" content="https://fluid-design-skill.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
@@ -21,8 +21,8 @@
 <meta property="og:site_name" content="fluid-design">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="fluid-design — Viewport-fluid layouts that scale as one drawing">
-<meta name="twitter:description" content="One unit, 1px at your design frame, following whichever window axis is tighter. Agent skill + fluid CLI for Tailwind v4, CSS, SCSS and StyleX.">
+<meta name="twitter:title" content="fluid-design — Size a website from its design frame">
+<meta name="twitter:description" content="The sizes in your design become CSS tokens: a proportional copy of the frame on every laptop, heroes that stay one screen, and fallbacks that hold in old browsers. Agent skill + fluid CLI for HTML, Astro and Next.js.">
 <meta name="twitter:image" content="https://fluid-design-skill.vercel.app/og.png">
 
 <script type="application/ld+json">
@@ -32,7 +32,7 @@
   "name": "fluid-design",
   "applicationCategory": "DesignApplication",
   "operatingSystem": "Claude Code / agent CLIs, Node, macOS, Linux, Windows",
-  "description": "A viewport-fluid design scale for any website: every drawn number is written as number × unit, 1px at the design frame, so the layout stays a proportional copy of the design at every window size. Ships as an agent skill, the fluid CLI, and generated CSS for Tailwind v4, CSS, SCSS and StyleX.",
+  "description": "An agent skill and CLI that size a website from its design frame: the sizes in the design become CSS tokens, so the desktop page is a proportional copy of the frame (1680×1050 by default), one-screen sections fit the window's height, and older browsers get the drawn sizes instead of a broken page. For HTML, Astro and Next.js with CSS, Sass, CSS Modules or Tailwind 4.",
   "url": "https://fluid-design-skill.vercel.app/",
   "offers": {
     "@type": "Offer",
@@ -136,7 +136,7 @@
   .wins{display:grid; grid-template-columns:1.28fr 1.44fr 2.56fr; gap:14px; align-items:end}
   .win{display:flex; flex-direction:column; gap:6px; min-width:0}
   .win .scr{position:relative; background:var(--code-bg); border:1px solid var(--line); border-radius:5px; overflow:hidden; display:flex; justify-content:center}
-  .win .comp{height:100%; max-width:100%; aspect-ratio:1440/900; background:var(--bg); border-inline:1px dashed color-mix(in srgb, var(--accent) 55%, transparent); position:relative; flex:none}
+  .win .comp{height:100%; max-width:100%; aspect-ratio:1680/1050; background:var(--bg); border-inline:1px dashed color-mix(in srgb, var(--accent) 55%, transparent); position:relative; flex:none}
   .win.art .comp{border:none}
   .win.art .scr{border-color:var(--accent); border-width:1.5px}
   .win small{font-family:ui-monospace,Menlo,monospace; font-size:11px; color:var(--muted); line-height:1.4}
@@ -246,7 +246,7 @@
   .rules.two{grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))}
 
   /* ── the live frame ── */
-  .live{--live-w:min(1400px, calc(100vw - 48px)); width:var(--live-w); margin-left:calc(50% - var(--live-w) / 2); margin-top:20px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; display:grid; gap:14px}
+  .live{--live-w:min(1400px, calc(100vw - 48px)); width:var(--live-w); margin-left:calc(50% - var(--live-w) / 2); margin-top:20px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; display:grid; grid-template-columns:minmax(0,1fr); gap:14px}
   .presets{display:flex; flex-wrap:wrap; gap:6px}
   .presets button{font-family:ui-monospace,Menlo,monospace; font-size:12.5px; border:1px solid var(--line); background:var(--bg); color:var(--muted); border-radius:999px; padding:4px 11px; cursor:pointer}
   .presets button small{font-size:10.5px; color:var(--glyph); margin-left:4px}
@@ -263,7 +263,8 @@
   .fit input{accent-color:var(--accent); width:16px; height:16px; margin:0}
   .fit span{color:var(--muted); font-size:11.5px}
   .livebody{display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:16px; align-items:start}
-  @media (max-width:980px){ .livebody{grid-template-columns:1fr} }
+  @media (max-width:980px){ .livebody{grid-template-columns:minmax(0,1fr)} }
+  @media (max-width:560px){ .rtab td:first-child{white-space:normal} }
   .stage{position:relative; background:repeating-linear-gradient(45deg, transparent 0 7px, color-mix(in srgb, var(--line) 45%, transparent) 7px 8px), var(--code-bg); border:1px solid var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; padding:14px; min-height:200px; overflow:hidden}
   .fbox{position:relative; flex:none}
   .fbox iframe{position:absolute; left:0; top:0; border:0; transform-origin:0 0; background:var(--bg); box-shadow:0 0 0 1px var(--accent), 0 18px 40px -24px rgba(0,0,0,.5); border-radius:2px}
@@ -562,7 +563,7 @@
 </svg>
 <div class="wrap">
 <header>
-  <div class="eyebrow">An agent skill + a CLI · one unit, every window</div>
+  <div class="eyebrow">An agent skill + a CLI · sizes from your design frame</div>
   <nav class="toplinks" aria-label="external links">
     <a href="https://github.com/gabros20/fluid-design-skill" target="_blank" rel="noopener">GitHub</a>
     <a href="https://github.com/gabros20/fluid-design-skill#install" target="_blank" rel="noopener">Install</a>
@@ -570,654 +571,463 @@
     <button type="button" class="tgl" id="tgl" aria-label="Switch to dark theme"><svg class="lu" aria-hidden="true"><use href="#lu-moon"/></svg><span>dark</span></button>
   </nav>
   <h1><span class="sl">/</span>fluid-design</h1>
-  <p class="lede">Your designer draws the desktop page on one frame: 1440×900, or whatever size
-  they picked. A normal build is exact at that size and wrong everywhere else: cramped at 1280,
-  floating at 2560, off the bottom of a 700-tall laptop. <b>fluid-design</b> writes every drawn
-  number as <b>number × one unit</b>, 1px at your frame, so the page is a proportional copy of the
-  design at every window size.</p>
+  <p class="lede">Your designer draws the page on a frame: 1680×1050 for desktop and 390 wide for
+  phones, or whatever sizes they picked. A normal build matches that frame and drifts everywhere
+  else: too big on a 1420 laptop, cut off on a short window. <b>fluid-design</b> turns the sizes
+  in the design into CSS tokens. On desktop the page is a <b>proportional copy of the frame</b>,
+  exact at its width. Heroes stay one screen. Old browsers get the drawn sizes instead of a broken
+  page.</p>
   <div class="term" style="margin-top:22px"><span class="c"># that's the whole start</span>
-<span class="p">/fluid-design</span> make this landing page match our Figma desktop frame at every laptop size</div>
-  <p class="hosts"><span class="hl">runs on</span><span class="ref">Claude Code</span><span>Codex</span><span>Cursor</span><span>Antigravity</span><span>opencode</span><span>Grok Build</span><span>Hermes</span><span class="hl" style="margin-left:10px">generates</span><span>Tailwind v4</span><span>CSS</span><span>SCSS</span><span>StyleX</span><span class="hl" style="margin-left:10px">tested on</span><span class="ref">Next.js</span></p>
-  <p class="tested"><b>Tested on Next.js only, for now.</b> Built and tuned on a production Next.js + Tailwind v4 site. The other stacks and frameworks generate correctly and pass the pack's tests, but no production site runs on them yet.</p>
+<span class="p">/fluid-design</span> size this site from our 1680x1050 Figma frame and 390 phone frame</div>
+  <p class="hosts"><span class="hl">runs on</span><span class="ref">Claude Code</span><span>Codex</span><span>Cursor</span><span>Antigravity</span><span>opencode</span><span>Grok Build</span><span>Hermes</span><span class="hl" style="margin-left:10px">frameworks</span><span>HTML</span><span>Astro</span><span>Next.js</span><span class="hl" style="margin-left:10px">styling</span><span>CSS</span><span>Sass</span><span>CSS Modules</span><span>Tailwind 4</span></p>
+  <p class="tested"><b>Each stack is built and checked in Chromium, Firefox and WebKit</b> by the
+  repository's test suite: a plain HTML site, Astro 7 with Sass, a CSS Module and a strict CSP,
+  and Next.js 16 with Tailwind 4.</p>
 
   <div class="vidwrap" id="vidwrap"></div>
-  <div class="poster" role="img" aria-label="Diagram: one design drawn on a 1440 by 900 frame, the default design frame, becomes the same composition in three windows. At 1280 by 800 the unit is 0.889 and the drawing fills the window. At 1440 by 700 height binds, the unit is 0.778 and the drawing is exactly one screen tall with margin at the sides. At 2560 by 1440 the unit is 1.6 and the drawing grows to fill the height.">
+  <div class="poster" role="img" aria-label="Diagram: one design drawn on a 1680 by 1050 frame becomes the same composition in three windows. At 1280 by 800 one drawn pixel is 0.762 CSS pixels and the drawing fills the window. At 1440 by 760 the hero fits the height: inside it one drawn pixel is 0.724, so the hero is exactly one screen. At 2560 by 1440 the sizes hold at the frame: one drawn pixel stays 1.">
     <div class="pflow">
-      <div class="win art"><div class="scr" style="aspect-ratio:1440/900"><div class="comp"><i class="mk h"></i><i class="mk n"></i><i class="mk t1"></i><i class="mk t2"></i><i class="mk l1"></i><i class="mk l2"></i><i class="mk b"></i><i class="mk a"></i></div></div><small><b>your frame</b> 1440×900 · <i>1px = 1px</i></small></div>
-      <div class="arr"><b>× --fluid</b>tighter axis<br>wins</div>
+      <div class="win art"><div class="scr" style="aspect-ratio:1680/1050"><div class="comp"><i class="mk h"></i><i class="mk n"></i><i class="mk t1"></i><i class="mk t2"></i><i class="mk l1"></i><i class="mk l2"></i><i class="mk b"></i><i class="mk a"></i></div></div><small><b>your frame</b> 1680×1050 · <i>1 drawn px = 1px</i></small></div>
+      <div class="arr"><b>× --fluid-k</b>width drives,<br>the hero fits</div>
       <div class="wins">
-        <div class="win"><div class="scr" style="aspect-ratio:1280/800"><div class="comp"><i class="mk h"></i><i class="mk n"></i><i class="mk t1"></i><i class="mk t2"></i><i class="mk l1"></i><i class="mk l2"></i><i class="mk b"></i><i class="mk a"></i></div></div><small><b>1280×800</b> <i>0.889</i></small></div>
-        <div class="win"><div class="scr" style="aspect-ratio:1440/700"><div class="comp"><i class="mk h"></i><i class="mk n"></i><i class="mk t1"></i><i class="mk t2"></i><i class="mk l1"></i><i class="mk l2"></i><i class="mk b"></i><i class="mk a"></i></div></div><small><b>1440×700</b> <i>0.778</i> height binds</small></div>
-        <div class="win"><div class="scr" style="aspect-ratio:2560/1440"><div class="comp"><i class="mk h"></i><i class="mk n"></i><i class="mk t1"></i><i class="mk t2"></i><i class="mk l1"></i><i class="mk l2"></i><i class="mk b"></i><i class="mk a"></i></div></div><small><b>2560×1440</b> <i>1.6</i> grows, never floats</small></div>
+        <div class="win"><div class="scr" style="aspect-ratio:1280/800"><div class="comp"><i class="mk h"></i><i class="mk n"></i><i class="mk t1"></i><i class="mk t2"></i><i class="mk l1"></i><i class="mk l2"></i><i class="mk b"></i><i class="mk a"></i></div></div><small><b>1280×800</b> <i>0.762</i></small></div>
+        <div class="win"><div class="scr" style="aspect-ratio:1440/760"><div class="comp"><i class="mk h"></i><i class="mk n"></i><i class="mk t1"></i><i class="mk t2"></i><i class="mk l1"></i><i class="mk l2"></i><i class="mk b"></i><i class="mk a"></i></div></div><small><b>1440×760</b> <i>0.724</i> in the hero: one screen</small></div>
+        <div class="win"><div class="scr" style="aspect-ratio:2560/1440"><div class="comp" style="height:72.9%; align-self:flex-start"><i class="mk h"></i><i class="mk n"></i><i class="mk t1"></i><i class="mk t2"></i><i class="mk l1"></i><i class="mk l2"></i><i class="mk b"></i><i class="mk a"></i></div></div><small><b>2560×1440</b> <i>1</i> holds at the frame</small></div>
       </div>
     </div>
-    <p class="pcap">The dashed lines are the drawing's edges. <b>It always fits:</b> the unit follows
-    the tighter axis, so a section drawn 900 tall is exactly one screen when height is the tighter
-    one, and the composition keeps its proportions. (Backgrounds still run edge to edge; this is
-    the drawn content.)</p>
+    <p class="pcap">The dashed lines are the drawing's edges. <b>Below the frame</b> the page is a
+    proportional copy. <b>On a short window</b> the hero (<code>data-fluid-fit</code>) also fits the
+    height, so it stays one screen. <b>Above the frame</b> the sizes stop growing, by default at the
+    frame itself. The numbers are one drawn px in CSS px, from <code>fluid explain</code>.
+    Backgrounds still run edge to edge.</p>
   </div>
 
   <nav class="secnav" aria-label="page sections">
-    <a href="#idea">the idea</a><a href="#unit">the unit</a><a href="#design-frame">your frame</a><a href="#live">try it live</a><a href="#bands">bands</a><a href="#type">type</a><a href="#limits">limits</a>
-    <a href="#config">structure vs settings</a><a href="#cli">the CLI</a><a href="#stacks">stacks</a><a href="#proof">proof</a><a href="#refs">references</a><a href="#start">start</a><a href="#boundary">boundary</a>
+    <a href="#idea">the idea</a><a href="#tokens">tokens</a><a href="#modes">modes</a><a href="#design-frame">your frame</a><a href="#live">try it live</a><a href="#one-screen">one screen</a><a href="#fallbacks">fallbacks</a>
+    <a href="#reader">font size &amp; zoom</a><a href="#stacks">stacks</a><a href="#cli">the CLI</a><a href="#cost">cost</a><a href="#motion">with motion</a><a href="#refs">references</a><a href="#start">start</a><a href="#boundary">boundary</a>
   </nav>
 </header>
 
 <section id="idea">
   <h2><svg class="lu" aria-hidden="true"><use href="#lu-monitor-smartphone"/></svg>One design, many windows</h2>
-  <p>Your design is drawn at one size. People open it at every size.</p>
-  <div class="vs">
-    <div class="vs-head"><span></span><span class="bad">hand-typed pixels</span><span class="ok">fluid-design</span></div>
-    <div class="vs-row"><div class="vs-win"><b>1280×800</b><small>a smaller laptop</small></div><figure class="vs-cell is-bad"><svg viewBox="-4.0 -4.0 136.0 88.0" aria-hidden="true"><defs><clipPath id="vc2"><rect width="128.0" height="80.0" rx="1.5"/></clipPath></defs><rect class="bx" width="128.0" height="80.0" rx="1.5"/><g clip-path="url(#vc2)"><rect x="12.0" y="20.0" width="44.0" height="5.2" rx="0.6" class="n"/><rect x="12.0" y="28.4" width="44.0" height="5.2" rx="0.6" class="n"/><rect x="12.0" y="36.8" width="44.0" height="5.2" rx="0.6" class="n"/><rect x="12.0" y="45.2" width="30.8" height="5.2" rx="0.6" class="n"/><rect x="12.0" y="57.6" width="42.0" height="2.0" rx="0.6" class="n" opacity=".45"/><rect x="12.0" y="62.6" width="42.0" height="2.0" rx="0.6" class="n" opacity=".45"/><rect x="12.0" y="70.6" width="22.0" height="6.4" rx="1" class="n2"/><rect x="76.0" y="15.0" width="56.0" height="60.0" rx="1.2" class="e2 img"/></g><g opacity=".5"><rect x="76.0" y="15.0" width="56.0" height="60.0" rx="1.2" class="e2"/></g><line class="bad" x1="128.0" y1="0.0" x2="128.0" y2="80.0"/></svg><figcaption>Squeezed: the heading wraps, the picture is cut off</figcaption></figure><figure class="vs-cell is-ok"><svg viewBox="-4.0 -4.0 136.0 88.0" aria-hidden="true"><defs><clipPath id="vc1"><rect width="128.0" height="80.0" rx="1.5"/></clipPath></defs><rect class="bx" width="128.0" height="80.0" rx="1.5"/><g clip-path="url(#vc1)"><rect x="10.7" y="17.8" width="46.2" height="4.6" rx="0.6" class="n"/><rect x="10.7" y="25.2" width="46.2" height="4.6" rx="0.6" class="n"/><rect x="10.7" y="32.7" width="32.4" height="4.6" rx="0.6" class="n"/><rect x="10.7" y="43.7" width="37.3" height="1.8" rx="0.6" class="n" opacity=".45"/><rect x="10.7" y="48.2" width="37.3" height="1.8" rx="0.6" class="n" opacity=".45"/><rect x="10.7" y="55.3" width="19.6" height="5.7" rx="1" class="n2"/><rect x="67.6" y="13.3" width="49.8" height="53.3" rx="1.2" class="e2 img"/></g></svg><figcaption>Same design, a little smaller</figcaption></figure></div>
-    <div class="vs-row"><div class="vs-win"><b>2560×1440</b><small>a big monitor</small></div><figure class="vs-cell is-bad"><svg viewBox="-4.0 -4.0 264.0 152.0" aria-hidden="true"><defs><clipPath id="vc3"><rect width="256.0" height="144.0" rx="1.5"/></clipPath></defs><rect class="bx" width="256.0" height="144.0" rx="1.5"/><g clip-path="url(#vc3)"><rect x="68.0" y="20.0" width="52.0" height="5.2" rx="0.6" class="n"/><rect x="68.0" y="28.4" width="52.0" height="5.2" rx="0.6" class="n"/><rect x="68.0" y="36.8" width="36.4" height="5.2" rx="0.6" class="n"/><rect x="68.0" y="49.2" width="42.0" height="2.0" rx="0.6" class="n" opacity=".45"/><rect x="68.0" y="54.2" width="42.0" height="2.0" rx="0.6" class="n" opacity=".45"/><rect x="68.0" y="62.2" width="22.0" height="6.4" rx="1" class="n2"/><rect x="132.0" y="15.0" width="56.0" height="60.0" rx="1.2" class="e2 img"/></g><line class="bad" x1="6.0" y1="70.0" x2="50.0" y2="70.0" stroke-dasharray="1.5 1.5"/><line class="bad" x1="206.0" y1="70.0" x2="250.0" y2="70.0" stroke-dasharray="1.5 1.5"/></svg><figcaption>Lost: small in a sea of empty space</figcaption></figure><figure class="vs-cell is-ok"><svg viewBox="-4.0 -4.0 264.0 152.0" aria-hidden="true"><defs><clipPath id="vc4"><rect width="256.0" height="144.0" rx="1.5"/></clipPath></defs><rect class="bx" width="256.0" height="144.0" rx="1.5"/><g clip-path="url(#vc4)"><rect x="19.2" y="32.0" width="83.2" height="8.3" rx="0.6" class="n"/><rect x="19.2" y="45.4" width="83.2" height="8.3" rx="0.6" class="n"/><rect x="19.2" y="58.9" width="58.2" height="8.3" rx="0.6" class="n"/><rect x="19.2" y="78.7" width="67.2" height="3.2" rx="0.6" class="n" opacity=".45"/><rect x="19.2" y="86.7" width="67.2" height="3.2" rx="0.6" class="n" opacity=".45"/><rect x="19.2" y="99.5" width="35.2" height="10.2" rx="1" class="n2"/><rect x="147.2" y="24.0" width="89.6" height="96.0" rx="1.2" class="e2 img"/></g></svg><figcaption>Same design, bigger</figcaption></figure></div>
-    <div class="vs-row"><div class="vs-win"><b>1440×700</b><small>a short window</small></div><figure class="vs-cell is-bad"><svg viewBox="-4.0 -4.0 152.0 98.0" aria-hidden="true"><defs><clipPath id="vc5"><rect width="144.0" height="70.0" rx="1.5"/></clipPath></defs><rect class="bx" width="144.0" height="70.0" rx="1.5"/><g clip-path="url(#vc5)"><rect x="12.0" y="20.0" width="52.0" height="5.2" rx="0.6" class="n"/><rect x="12.0" y="28.4" width="52.0" height="5.2" rx="0.6" class="n"/><rect x="12.0" y="36.8" width="36.4" height="5.2" rx="0.6" class="n"/><rect x="12.0" y="49.2" width="42.0" height="2.0" rx="0.6" class="n" opacity=".45"/><rect x="12.0" y="54.2" width="42.0" height="2.0" rx="0.6" class="n" opacity=".45"/><rect x="12.0" y="62.2" width="22.0" height="6.4" rx="1" class="n2"/><rect x="76.0" y="15.0" width="56.0" height="60.0" rx="1.2" class="e2 img"/></g><g opacity=".35"><rect x="12.0" y="20.0" width="52.0" height="5.2" rx="0.6" class="n"/><rect x="12.0" y="28.4" width="52.0" height="5.2" rx="0.6" class="n"/><rect x="12.0" y="36.8" width="36.4" height="5.2" rx="0.6" class="n"/><rect x="12.0" y="49.2" width="42.0" height="2.0" rx="0.6" class="n" opacity=".45"/><rect x="12.0" y="54.2" width="42.0" height="2.0" rx="0.6" class="n" opacity=".45"/><rect x="12.0" y="62.2" width="22.0" height="6.4" rx="1" class="n2"/><rect x="76.0" y="15.0" width="56.0" height="60.0" rx="1.2" class="e2 img"/></g><rect class="bad" x="0" y="0" width="144.0" height="90.0" rx="1.5" stroke-dasharray="1.5 1.5"/><line class="bad" x1="-3.0" y1="70.0" x2="147.0" y2="70.0"/></svg><figcaption>Cut off: the button is below the fold</figcaption></figure><figure class="vs-cell is-ok"><svg viewBox="-4.0 -4.0 152.0 78.0" aria-hidden="true"><defs><clipPath id="vc6"><rect width="144.0" height="70.0" rx="1.5"/></clipPath></defs><rect class="bx" width="144.0" height="70.0" rx="1.5"/><g clip-path="url(#vc6)"><rect x="9.3" y="15.6" width="40.4" height="4.0" rx="0.6" class="n"/><rect x="9.3" y="22.1" width="40.4" height="4.0" rx="0.6" class="n"/><rect x="9.3" y="28.6" width="28.3" height="4.0" rx="0.6" class="n"/><rect x="9.3" y="38.3" width="32.7" height="1.6" rx="0.6" class="n" opacity=".45"/><rect x="9.3" y="42.2" width="32.7" height="1.6" rx="0.6" class="n" opacity=".45"/><rect x="9.3" y="48.4" width="17.1" height="5.0" rx="1" class="n2"/><rect x="91.1" y="11.7" width="43.6" height="46.7" rx="1.2" class="e2 img"/></g></svg><figcaption>Fits one screen, still uses the full width</figcaption></figure></div>
-    <div class="vs-row"><div class="vs-win"><b>375 → 430</b><small>phones</small></div><figure class="vs-cell is-bad"><svg viewBox="-4.0 -4.0 100.5 113.2" aria-hidden="true"><g transform="translate(0.0 12.0)"><defs><clipPath id="vc7"><rect width="37.5" height="81.2" rx="1.5"/></clipPath></defs><rect class="bx" width="37.5" height="81.2" rx="1.5"/><g clip-path="url(#vc7)"><rect x="4.0" y="12.0" width="34.0" height="3.6" rx="0.6" class="n"/><rect x="4.0" y="17.6" width="34.0" height="3.6" rx="0.6" class="n"/><rect x="4.0" y="23.2" width="34.0" height="3.6" rx="0.6" class="n"/><rect x="4.0" y="28.8" width="16.0" height="3.6" rx="0.6" class="n"/><rect x="4.0" y="38.4" width="31.0" height="30.0" rx="1" class="e2 img"/><rect x="4.0" y="72.4" width="20.0" height="5.6" rx="1" class="n2"/></g><line class="bad" x1="35.0" y1="10.0" x2="35.0" y2="78.0"/><text x="18.75" y="92.2" class="lbl">375</text></g><g transform="translate(49.5 0.0)"><defs><clipPath id="vc8"><rect width="43.0" height="93.2" rx="1.5"/></clipPath></defs><rect class="bx" width="43.0" height="93.2" rx="1.5"/><g clip-path="url(#vc8)"><rect x="4.0" y="12.0" width="30.0" height="3.6" rx="0.6" class="n"/><rect x="4.0" y="17.6" width="30.0" height="3.6" rx="0.6" class="n"/><rect x="4.0" y="23.2" width="20.0" height="3.6" rx="0.6" class="n"/><rect x="4.0" y="32.8" width="31.0" height="30.0" rx="1" class="e2 img"/><rect x="4.0" y="66.8" width="20.0" height="5.6" rx="1" class="n2"/></g><rect class="bad" x="36.0" y="10.0" width="5.5" height="80.0" rx="0.6" stroke-dasharray="1.5 1.5"/><text x="21.5" y="104.2" class="lbl">430</text></g></svg><figcaption>Tight on a small phone, loose on a big one</figcaption></figure><figure class="vs-cell is-ok"><svg viewBox="-4.0 -4.0 100.5 113.2" aria-hidden="true"><g transform="translate(0.0 12.0)"><defs><clipPath id="vc9"><rect width="37.5" height="81.2" rx="1.5"/></clipPath></defs><rect class="bx" width="37.5" height="81.2" rx="1.5"/><g clip-path="url(#vc9)"><rect x="3.8" y="11.5" width="28.8" height="3.5" rx="0.6" class="n"/><rect x="3.8" y="16.9" width="28.8" height="3.5" rx="0.6" class="n"/><rect x="3.8" y="22.3" width="19.2" height="3.5" rx="0.6" class="n"/><rect x="3.8" y="31.7" width="29.8" height="28.8" rx="1" class="e2 img"/><rect x="3.8" y="64.4" width="19.2" height="5.4" rx="1" class="n2"/></g><text x="18.75" y="92.2" class="lbl">375</text></g><g transform="translate(49.5 0.0)"><defs><clipPath id="vc10"><rect width="43.0" height="93.2" rx="1.5"/></clipPath></defs><rect class="bx" width="43.0" height="93.2" rx="1.5"/><g clip-path="url(#vc10)"><rect x="4.4" y="13.2" width="33.1" height="4.0" rx="0.6" class="n"/><rect x="4.4" y="19.4" width="33.1" height="4.0" rx="0.6" class="n"/><rect x="4.4" y="25.6" width="22.1" height="4.0" rx="0.6" class="n"/><rect x="4.4" y="36.4" width="34.2" height="33.1" rx="1" class="e2 img"/><rect x="4.4" y="73.9" width="22.1" height="6.2" rx="1" class="n2"/></g><text x="21.5" y="104.2" class="lbl">430</text></g></svg><figcaption>The same phone design on every phone</figcaption></figure></div>
+  <p>The design is drawn at one size; people open it at every size. Hand-typed pixels are exact at
+  the frame and wrong on most laptops. fluid-design keeps the frame's proportions on every
+  window, and lets you choose where it stops.</p>
+  <div class="cards">
+    <div class="card"><div class="top"><h3>below the frame<em>1280–1679 wide</em></h3></div>
+      <div class="use">A <b>proportional copy</b>: a 140 section padding is 106.7px at 1280. Headlines and body text shrink less, so they stay readable.</div></div>
+    <div class="card"><div class="top"><h3>a short window<em>1440×760</em></h3></div>
+      <div class="use">The frame would be 900px tall here. A section marked <code>data-fluid-fit</code> also fits the height, so the hero and its button stay on screen.</div></div>
+    <div class="card"><div class="top"><h3>above the frame<em>1920, 2560…</em></h3></div>
+      <div class="use">Sizes <b>stop at the frame</b> by default and the page centres. <code>"growUntil": 1920</code> keeps growing to 114% at 1920, <code>"none"</code> never stops.</div></div>
+    <div class="card"><div class="top"><h3>phones<em>below 1024</em></h3></div>
+      <div class="use">The phone design, around its drawn sizes: from 82% at 320 to 130% just below the desktop band, or a tablet frame if one was drawn.</div></div>
   </div>
-  <div class="vs-row vs-stat"><div class="vs-win"><b>1024×900</b><small>a 3-line heading</small></div>
-    <figure class="vs-cell is-bad"><span class="vs-n">7 lines</span><figcaption>The heading more than doubles</figcaption></figure>
-    <figure class="vs-cell is-ok"><span class="vs-n">4 lines</span><figcaption>One extra line, the layout holds</figcaption></figure></div>
-  <p class="pcap">Measured on the production marketing site this skill came from. Details: <a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/fluid-scale.md#1-the-problem-it-solves">fluid-scale.md §1</a>.</p>
 </section>
 
-<section id="unit">
-  <h2><svg class="lu" aria-hidden="true"><use href="#lu-ruler"/></svg>The unit: n × --fluid</h2>
-  <p><code>--fluid</code> is <b>1px at your design frame</b> (the artboard: the frame the designer
-  draws in) and grows and shrinks with the window, following whichever axis is tighter. Write every
-  drawn number times the unit and the whole page scales by one factor, keeping the design's
-  proportions. No <code>clamp()</code> pair per property to keep in sync.</p>
-  <div class="formula">
-    <div class="eq"><span class="nw"><span class="u">--fluid</span> =</span> <span class="nw">max( <span class="f">0.58</span>,</span> <span class="nw">min( <span class="w">W / 1440</span>,</span> <span class="nw"><span class="h">H / 900</span> ) )</span></div>
-    <div class="legend">
-      <span><i style="color:var(--tok-dim)">W / 1440</i> the window's width against the frame's</span>
-      <span><i style="color:var(--good)">H / 900</i> the same for height, in <code>svh</code></span>
-      <span><i>min()</i> the tighter one wins: always fits</span>
-      <span><i>0.58</i> <code>--fluid-desktop-scale-min</code></span>
-      <span><i>no ceiling</i> <code>--fluid-desktop-scale-max</code> unset</span>
-      <span><i>1440 · 900</i> your frame, the default <a href="#design-frame">you can change</a></span>
-    </div>
-    <div class="spell">
-      <div><small>Tailwind v4</small><code>lg:fluid-py-120</code></div>
-      <div><small>CSS</small><code>calc(120 * var(--fluid))</code></div>
-      <div><small>SCSS</small><code>fd.fluid(120)</code></div>
-      <div><small>StyleX</small><code>fluid(120)</code></div>
-    </div>
+<section id="tokens">
+  <h2><svg class="lu" aria-hidden="true"><use href="#lu-ruler"/></svg>Tokens: the sizes as drawn</h2>
+  <p>Every size in the design becomes a named token with its desktop and phone value, in drawn px.
+  <code>fluid add</code> writes one, or the tokens come from a DTCG export of Figma variables. The
+  generated <code>fluid.css</code> turns each into a custom property; components read it and never
+  restate a size.</p>
+  <div class="split">
+    <div class="side"><h3><svg class="lu" aria-hidden="true"><use href="#lu-braces"/></svg>fluid.config.json</h3>
+      <div class="term hs" tabindex="0">"tokens": {
+  "text-display": {
+    "role": "display", "desktop": 80, "phone": 40 },
+  "text-body": {
+    "role": "copy", "desktop": 18, "phone": 15 },
+  "space-section": {
+    "role": "space", "desktop": 140, "phone": 56 }
+}</div></div>
+    <div class="side"><h3><svg class="lu" aria-hidden="true"><use href="#lu-file-input"/></svg>your CSS</h3>
+      <div class="term hs" tabindex="0">h1       { font-size: var(--text-display); }
+p        { font-size: var(--text-body); }
+.section { padding-block: var(--space-section); }
+.icon    { width: calc(24 * var(--fluid-k)); }
+<span class="c">/* --fluid-k: one drawn px, for a one-off number;
+   class="fluid-page": the max width and gutter */</span></div></div>
   </div>
-  <h3 class="sub">Six windows, one rule: the smaller ratio wins</h3>
-  <p>Divide the window's width by 1440 and its height by 900. The smaller number becomes
-  <code>--fluid</code>, so the design always fits. These are real <code>fluid explain</code> runs at
-  the default 1440×900 frame.</p>
-  <div class="tblwrap"><table class="ratio">
-    <tr><th>window</th><th class="num">width ÷ 1440</th><th class="num">height ÷ 900</th><th class="num">--fluid</th><th>a hero drawn 900 tall</th></tr>
-    <tr><td class="dim">1440×900</td><td class="num"><span class="pick">1.0000</span></td><td class="num"><span class="pick">1.0000</span></td><td class="num"><b>1.0000</b></td><td>900px, exactly as drawn</td></tr>
-    <tr><td class="dim">1280×800</td><td class="num"><span class="pick">0.8889</span></td><td class="num"><span class="pick">0.8889</span></td><td class="num"><b>0.8889</b></td><td>800px, fills the screen</td></tr>
-    <tr><td class="dim">1440×700</td><td class="num">1.0000</td><td class="num"><span class="pick">0.7778</span></td><td class="num"><b>0.7778</b></td><td>700px, fills the screen</td></tr>
-    <tr><td class="dim">1024×900</td><td class="num"><span class="pick">0.7111</span></td><td class="num">1.0000</td><td class="num"><b>0.7111</b></td><td>640px, shorter than the screen because the width is tighter</td></tr>
-    <tr><td class="dim">1920×1080</td><td class="num">1.3333</td><td class="num"><span class="pick">1.2000</span></td><td class="num"><b>1.2000</b></td><td>1080px, fills the screen</td></tr>
-    <tr><td class="dim">2560×1440</td><td class="num">1.7778</td><td class="num"><span class="pick">1.6000</span></td><td class="num"><b>1.6000</b></td><td>1440px, fills the screen</td></tr>
+  <h3 class="sub">Roles: type shrinks less than the layout</h3>
+  <p>A role says how much of a size follows the window below the frame (damping): 1 is all of it,
+  the rest stays in rem. At a 1420×888 window (<code>fluid explain 1420x888</code>, the demo's
+  config):</p>
+  <div class="tblwrap"><table>
+    <tr><th>role</th><th>damping desktop / phone</th><th>for</th><th class="num">drawn</th><th class="num">at 1420×888</th></tr>
+    <tr><td><code>display</code></td><td>0.62 / 0.85</td><td>headlines</td><td class="num">80</td><td class="num">72.3px · 90%</td></tr>
+    <tr><td><code>copy</code></td><td>0.33 / 0.6</td><td>body text, labels</td><td class="num">18</td><td class="num">17.1px · 95%</td></tr>
+    <tr><td><code>space</code></td><td>1 / 1</td><td>padding, gaps, boxes</td><td class="num">140</td><td class="num">118.3px · 85%</td></tr>
   </table></div>
-  <h3 class="sub">Six things to know</h3>
-  <ul class="rules">
-    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-scaling"/></svg>nothing added</b>The unit is a pure ratio with no offset. That is why a 900-tall hero is exactly one screen tall whenever the height is the tighter side.</li>
-    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-gauge"/></svg>svh, never dvh</b>On phones, <code>dvh</code> changes as the address bar slides away, so type would jump mid-scroll. <code>svh</code> holds still. Pinned layers use <code>lvh</code>, and so does the margin that offsets them.</li>
-    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-layers"/></svg>one scale per page</b>To make one part scale differently, give it a limit or a scope. Redeclaring <code>--fluid</code> leaves the type units behind.</li>
-    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-braces"/></svg>plain numbers</b>Write <code>64 * var(--fluid)</code>. With <code>64px</code> the CSS is invalid and the browser drops the line without a warning.</li>
-    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-lock"/></svg>some things stay fixed</b>Borders, strokes, <code>em</code> letter-spacing and max line lengths keep their size. Corner radii grow with their box (<code>fluid-rounded-*</code>).</li>
-    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-ban"/></svg>generate, never hand-edit</b>The output holds measured numbers, such as the size where type stops shrinking and the zoom thresholds. <code>fluid generate</code> won't overwrite a file you edited by hand.</li>
-  </ul>
+  <p class="pcap">Next to the tokens: <code>--fluid-k</code> (one drawn px), <code>--fluid-gutter</code>
+  (the page's side padding, drawn 80 / 20), <code>--fluid-screen</code> (one screen tall) and
+  <code>--fluid-page-max</code>. A role of your own is a name and two damping numbers in the config.</p>
+</section>
+
+<section id="modes">
+  <h2><svg class="lu" aria-hidden="true"><use href="#lu-sliders-horizontal"/></svg>Three modes, the same token names</h2>
+  <p>The mode decides what the tokens compute. Components do not change when it does.</p>
+  <div class="tblwrap"><table>
+    <tr><th>mode</th><th>what a token does</th><th>choose it for</th></tr>
+    <tr><td><code>frame</code> <span class="d">default</span></td><td>On desktop, proportional to the frame: exact at its width, type damped below it, held where growth stops. On phones, around the phone size.</td><td>A site drawn on a fixed frame: marketing pages, portfolios, launches</td></tr>
+    <tr><td><code>range</code></td><td>A linear <code>clamp()</code> from the phone size at the phone width to the desktop size at the frame width.</td><td>A classic fluid type scale; a design with only two frames and nothing in between</td></tr>
+    <tr><td><code>static</code></td><td>The drawn size in rem per band. Nothing reads the window.</td><td>Product UI and component systems that should not follow the window</td></tr>
+  </table></div>
+  <p class="pcap">Cost of a width resize (median ms per step on a 40-section page, Chromium / WebKit /
+  Firefox): frame 2.2 / 5.1 / 1.8, range 2.2 / 5.1 / 1.6, static 0.7 / 3.0 / 0.9. Details in
+  <a href="#cost">cost</a>.</p>
 </section>
 
 <section id="design-frame">
-  <h2><svg class="lu" aria-hidden="true"><use href="#lu-frame"/></svg>Your design frame sets the scale</h2>
-  <p>The 1440 and 900 in the formula are the desktop frame your designer draws on in Figma, Sketch,
-  Penpot or any design app. Put that frame's size in your <code>:root</code> and the unit is 1px
-  there. <b>Read every size off the design; the defaults are only fallbacks.</b> A 1680×1050 desktop
-  frame works the same way, and a phone frame drawn 402 wide (iPhone 16 Pro) is 402, not 390.</p>
-  <div class="tblwrap"><table>
-    <tr><th>from the design file</th><th>setting in your :root</th><th>default</th></tr>
-    <tr><td>the desktop frame's width × height</td><td><code>--fluid-desktop-base-width</code> / <code>--fluid-desktop-base-height</code></td><td class="num">1440 × 900</td></tr>
-    <tr><td>the content box's max width, side margins included</td><td><code>--fluid-desktop-container-width</code></td><td class="num">1680</td></tr>
-    <tr><td>the side margin</td><td><code>--fluid-desktop-container-padding</code></td><td class="num">80</td></tr>
-    <tr><td>the phone frame's width</td><td><code>--fluid-phone-base-width</code></td><td class="num">390</td></tr>
+  <h2><svg class="lu" aria-hidden="true"><use href="#lu-frame"/></svg>Your frame sets the scale</h2>
+  <p>The frame is the one in the design file. <b>1680×1050 is the default</b> because it is the
+  common one; read yours off the file and say so once:</p>
+  <div class="term" tabindex="0"><span class="c">$</span> <span class="p">npx fluid-design-cli@3 init --frame 1440x900 --phone 402 --tablet 834@600</span></div>
+  <div class="tblwrap" style="margin-top:16px"><table>
+    <tr><th>key</th><th>default</th><th>what it changes</th></tr>
+    <tr><td><code>frame</code></td><td>1680×1050</td><td>Where every desktop size is exact; the height is the screen a one-screen section is drawn for</td></tr>
+    <tr><td><code>phone</code></td><td>390</td><td>Where the phone sizes are exact (402 for an iPhone 16 Pro frame)</td></tr>
+    <tr><td><code>tablet</code></td><td>none</td><td>Only when a tablet was drawn: a third size per token from <code>from</code> (600)</td></tr>
+    <tr><td><code>desktopFrom</code></td><td>1024</td><td>Where the desktop design takes over</td></tr>
+    <tr><td><code>growUntil</code></td><td><code>"frame"</code></td><td>Where growth stops: at the frame, at a width (<code>1920</code>), or <code>"none"</code></td></tr>
+    <tr><td><code>rootFontSize</code></td><td>16</td><td>The px a rem is in the design; sizes are emitted in rem against it</td></tr>
   </table></div>
-  <div class="split">
-    <div class="side"><h3><svg class="lu" aria-hidden="true"><use href="#lu-braces"/></svg>a 1680×1050 frame<em>your :root</em></h3>
-      <div class="term">:root {
-  <span class="c">/* the Figma frame */</span>
-  <span class="v">--fluid-desktop-base-width</span>: 1680;
-  <span class="v">--fluid-desktop-base-height</span>: 1050;
-  <span class="v">--fluid-desktop-container-width</span>: 1680;
-}</div>
-      <ul>
-        <li>At a window exactly the frame's size, 1 drawn px = 1 CSS px. Every other window gets <code>min(W / base-width, H / base-height)</code>.</li>
-        <li>The container width is in drawn px and scales with the unit. Its cap only shows on a window wider than the frame's shape, where the design is centred. Set it to the frame's width, or narrower if the design caps its content.</li>
-      </ul>
-      <div class="how now">change it → <b>nothing to run</b>: live, no regenerate</div></div>
-    <div class="side"><h3><svg class="lu" aria-hidden="true"><use href="#lu-terminal"/></svg>setting it<em>once, at init</em></h3>
-      <div class="term"><span class="c">$</span> <span class="p">fluid init --desktop 1680x1050</span></div>
-      <ul>
-        <li>Without the flag, <code>fluid init</code> asks: <b>Desktop design frame, width x height (1440x900)</b>.</li>
-        <li>Or edit the two variables later.</li>
-        <li>The default container of 1680 lets a 1440 design spread a little wider on wide windows.</li>
-      </ul></div>
-  </div>
-  <p style="margin-top:24px"><b>The base is your Figma frame, nothing else.</b> &ldquo;Base&rdquo; just means the size of the desktop frame you measure from. Example: the
-  designer draws on a <b>1680×1050</b> frame, with a <b>48px</b> heading. Set the base to 1680×1050,
-  type <code>48</code>, and this is what the browser shows:</p>
-  <div class="tblwrap"><table>
-    <tr><th>browser window</th><th class="num">the 48px heading renders at</th></tr>
-    <tr><td class="dim">1440×900</td><td class="num">41px <span class="d">smaller window, scaled down</span></td></tr>
-    <tr><td class="dim">1512×982 <span class="d">14″ MacBook Pro</span></td><td class="num">43px</td></tr>
-    <tr><td class="dim">1680×1050 <span class="d">same as the frame</span></td><td class="num"><b>48px</b> <span class="ok">exactly as drawn</span></td></tr>
-    <tr><td class="dim">1920×1080</td><td class="num">49px <span class="d">capped by the height</span></td></tr>
-  </table></div>
-  <p class="note"><b>Forgot to set the base?</b> It stays at the 1440×900 default, so a 1680 design
-  comes out 17% too big at every window (the 48px heading is 56px on a 1680 screen).</p>
-  <p class="pcap"><b>Rare case:</b> the designer put a 1440 layout in the middle of an extra-wide
-  1680 canvas. Measure the layout, not the canvas: base 1440×900, and
-  <code>--fluid-desktop-container-width: 1680</code>. That is what the defaults already are.</p>
-  <h3 class="sub" id="fit-height">Follow the height, or only the width</h3>
-  <p>On desktop the unit also watches the window's height, so a section drawn 900 tall always fits
-  one screen. One setting turns that off, and the page follows the width only. It applies live,
-  like every setting. Try it with the <b>follow the height</b> switch in the <a href="#live">demo</a>.</p>
-  <div class="term">:root {
-  <span class="c">/* 1 = also fit the height (default) */</span>
-  <span class="v">--fluid-desktop-fit-height</span>: 0;
-}</div>
-  <div class="tblwrap"><table>
-    <tr><th>window (frame)</th><th>height on: 1, default</th><th>height off: 0</th></tr>
-    <tr><td class="dim">1440×700 <span class="d">(1440×900)</span></td><td>0.78×, the 900-tall hero fits the screen</td><td>1×, the hero is 900px and scrolls</td></tr>
-    <tr><td class="dim">2000×1013 <span class="d">(1680×1050)</span></td><td>0.96×, the page shrinks to the height and leaves side margins</td><td>1.19×, the page fills the width</td></tr>
-    <tr><td class="dim">pick it for</td><td>sections drawn to fill one screen: a hero, a pinned scroll scene</td><td>pages where nothing has to fit one screen</td></tr>
-  </table></div>
-  <p class="pcap">Phones, tablets and landscape always follow the width only. Height never squashes
-  text: it scales the font size and the line height by the same number. If lines look cramped after
-  a change, hard-reload first, because a stale stylesheet looks exactly like broken spacing.</p>
+  <h3 class="sub">Where growth stops</h3>
+  <p>With the default the page holds at its drawn size on a 1920 or 2560 screen and centres in
+  <code>--fluid-page-max</code>. With <code>"growUntil": 1920</code> the same 80 headline is
+  91.4px (114%) at 1920, and stays 91.4px at 2560 (<code>fluid explain 1920x1080</code> and
+  <code>2560x1440</code>).</p>
 </section>
 
 <section id="live">
-  <h2><svg class="lu" aria-hidden="true"><use href="#lu-scaling"/></svg>Try it: the real engine, in a frame</h2>
-  <p>The frame below is a small page drawn once at 1440×900 and once at 390, written only as
-  drawn number × unit through the pack's own generated <code>fluid.css</code> (the CSS stack at the
-  defaults, copied byte for byte). Pick a window, drag the corner, or switch off <b>follow the height</b>. The readout is measured inside
-  the frame, next to what <code>fluid explain</code> prints for the same window.</p>
+  <h2><svg class="lu" aria-hidden="true"><use href="#lu-scaling"/></svg>Try it: the real output, in a frame</h2>
+  <p>The frame below is a small page drawn once at 1680×1050 and once at 390, styled only with the
+  tokens of a <code>fluid.css</code> that <code>fluid generate</code> wrote for it. Its hero carries
+  <code>data-fluid-fit</code>. Pick a window, drag the corner, or switch the height arm off. The
+  readout is measured inside the frame with <code>px()</code> from the generated
+  <code>fluid.js</code>, next to what <code>fluid explain</code> prints for the same window.</p>
   <div class="live" id="livebox">
     <div class="presets" role="group" aria-label="window presets" id="presets">
       <button type="button" data-w="1280" data-h="800">1280×800</button>
-      <button type="button" data-w="1440" data-h="900" aria-pressed="true">1440×900<small>design frame</small></button>
-      <button type="button" data-w="1440" data-h="700">1440×700<small>13″</small></button>
+      <button type="button" data-w="1420" data-h="888">1420×888<small>14″</small></button>
+      <button type="button" data-w="1440" data-h="760">1440×760<small>short</small></button>
+      <button type="button" data-w="1680" data-h="1050" aria-pressed="true">1680×1050<small>the frame</small></button>
       <button type="button" data-w="1920" data-h="1080">1920×1080</button>
       <button type="button" data-w="2560" data-h="1440">2560×1440</button>
       <button type="button" data-w="390" data-h="844">390×844<small>phone</small></button>
-      <button type="button" data-w="844" data-h="390">844×390<small>landscape</small></button>
+      <button type="button" data-w="820" data-h="1180">820×1180<small>tablet</small></button>
     </div>
     <div class="dims">
-      <label>width <input type="range" id="rw" min="320" max="2560" step="1" value="1440" aria-label="frame width in CSS pixels"><output id="ow" for="rw">1440</output></label>
-      <label>height <input type="range" id="rh" min="320" max="1600" step="1" value="900" aria-label="frame height in CSS pixels"><output id="oh" for="rh">900</output></label>
+      <label>width <input type="range" id="rw" min="320" max="2560" step="1" value="1680" aria-label="frame width in CSS pixels"><output id="ow" for="rw">1680</output></label>
+      <label>height <input type="range" id="rh" min="320" max="1600" step="1" value="1050" aria-label="frame height in CSS pixels"><output id="oh" for="rh">1050</output></label>
     </div>
-    <label class="fit"><input type="checkbox" id="fit" checked> follow the height <span>--fluid-desktop-fit-height: <b id="fitv">1</b></span></label>
+    <label class="fit"><input type="checkbox" id="fit" checked> the hero fits the height <span><code>data-fluid-fit</code> on the hero</span></label>
     <div class="livebody">
       <div class="stage" id="stage">
         <span class="scl" id="scl" aria-hidden="true">shown at 100%</span>
         <div class="fbox" id="fbox">
-          <iframe id="frame" title="Demo page rendered with the fluid-design engine at the chosen window size" src="demo/" loading="lazy"></iframe>
-          <span class="grip" id="grip" role="slider" tabindex="0" aria-label="Drag to resize the frame; arrow keys change width, shift and arrow keys change height" aria-valuetext="1440 by 900"></span>
+          <iframe id="frame" title="Demo page rendered with fluid-design's generated CSS at the chosen window size" loading="lazy"></iframe>
+          <span class="grip" id="grip" role="slider" tabindex="0" aria-label="Drag to resize the frame; arrow keys change width, shift and arrow keys change height" aria-valuetext="1680 by 1050"></span>
         </div>
       </div>
       <div class="readout" aria-live="polite">
-        <div class="band"><span>active band</span><b id="r-band">desktop</b></div>
+        <div class="band"><span>band</span><b id="r-band">desktop</b></div>
         <table class="rtab">
-          <thead><tr><th>variable</th><th>in the frame</th><th>fluid explain</th></tr></thead>
+          <thead><tr><th>value</th><th>in the frame</th><th>fluid explain</th></tr></thead>
           <tbody id="rt">
-            <tr class="grp"><td colspan="3">multipliers</td></tr>
-            <tr><td>--fluid</td><td class="lv" id="v-fluid">1.0000</td><td class="cli" id="c-fluid">1.0000</td></tr>
-            <tr><td>--fluid-display</td><td class="lv" id="v-display">1.0000</td><td class="cli" id="c-display">1.0000</td></tr>
-            <tr><td>--fluid-copy</td><td class="lv" id="v-copy">1.0000</td><td class="cli" id="c-copy">1.0000</td></tr>
-            <tr><td>--fluid-ui</td><td class="lv" id="v-ui">1.0000</td><td class="cli" id="c-ui">1.0000</td></tr>
-            <tr class="grp"><td colspan="3">sizes, in px</td></tr>
-            <tr><td>--fluid-container-width</td><td class="lv" id="v-cw">1680.0</td><td class="cli" id="c-cw">1680.0</td></tr>
-            <tr><td>--fluid-container-padding</td><td class="lv" id="v-pad">80.0</td><td class="cli" id="c-pad">80.0</td></tr>
-            <tr><td>--fluid-header-h</td><td class="lv" id="v-hh">72.0</td><td class="cli" id="c-hh">72.0</td></tr>
+            <tr class="grp"><td colspan="3">one drawn px, in px</td></tr>
+            <tr><td>--fluid-k</td><td class="lv" id="v-k">1.0000</td><td class="cli" id="c-k">1.0000</td></tr>
+            <tr><td>--fluid-k in the hero</td><td class="lv" id="v-kHero">1.0000</td><td class="cli" id="c-kHero">1.0000</td></tr>
+            <tr class="grp"><td colspan="3">tokens, in px</td></tr>
+            <tr><td>--text-display</td><td class="lv" id="v-display">80.0</td><td class="cli" id="c-display">80.0</td></tr>
+            <tr><td>--text-display in the hero</td><td class="lv" id="v-displayHero">80.0</td><td class="cli" id="c-displayHero">80.0</td></tr>
+            <tr><td>--text-body</td><td class="lv" id="v-body">18.0</td><td class="cli" id="c-body">18.0</td></tr>
+            <tr><td>--space-section</td><td class="lv" id="v-section">140.0</td><td class="cli" id="c-section">140.0</td></tr>
+            <tr><td>--fluid-gutter</td><td class="lv" id="v-gutter">80.0</td><td class="cli" id="c-gutter">80.0</td></tr>
+            <tr class="grp"><td colspan="3">the hero</td></tr>
+            <tr><td>height</td><td class="lv" id="v-heroH">1050.0</td><td class="cli">—</td></tr>
           </tbody>
         </table>
-        <div class="rsub" id="r-note">At the design frame every unit is exactly 1: one drawn px is one CSS px.</div>
-        <div class="rsub">The <code>fluid explain</code> column is what the CLI prints for the seven presets; it turns green where the frame agrees. At any other size only the live column updates.</div>
+        <div class="rsub" id="r-note">At the frame every token is its drawn size: one drawn px is one CSS px.</div>
+        <div class="rsub">The <code>fluid explain</code> column is what the CLI prints for the eight presets (with <code>--fit</code> for the hero rows); it turns green where the frame agrees. At any other size only the live column updates.</div>
       </div>
     </div>
   </div>
-  <p class="pcap">The demo's widest drawn row is 600 + 120 + 560 = 1280, and
-  <code>fluid calc budget --widths 600,120,560</code> says <b>PASS, 0px to spare</b> inside the 80-padding
-  container. At 1440×700 the hero is 700px tall, at 2560×1440 it is 1440: the dashed dimension line
-  on its right edge always spans the window.</p>
+  <p class="pcap">The demo's config is <a href="https://github.com/gabros20/fluid-design-skill/blob/main/site/demo/fluid.config.json"><code>site/demo/fluid.config.json</code></a>:
+  11 tokens, frame mode. At 1440×760 the page reads one drawn px as 0.857px, the hero 0.724px, so
+  the hero is 760px tall: the dashed line on its right edge spans the window. Switch the arm off and
+  the hero is drawn at the page's scale, taller than the window.</p>
 </section>
 
-<section id="bands">
-  <h2><svg class="lu" aria-hidden="true"><use href="#lu-monitor-smartphone"/></svg>Four bands, each scaling its own design</h2>
-  <p>A <b>band</b> is a range of window sizes with its own design: phone, tablet, landscape (a phone
-  on its side) and desktop. Each has its own frame size, its own min and max for the unit, and its
-  own type damping. You write the phone numbers once for every mobile band and the desktop numbers
-  from <code>lg:</code> up; only the unit changes between bands. No redraw per breakpoint.</p>
-  <div class="ruler" role="img" aria-label="Window width ruler from 0 to 2560: phone band below 600 with a 390 frame, tablet band from 600 to 1023 scaling the phone design, desktop band from 1024 with your desktop frame, 1440 by 900 by default. Landscape band overlays any width under 1024 when the window is landscape and 500 tall or less.">
-    <div class="rbar">
-      <div class="ph"><b>phone</b><small>390 frame</small></div>
-      <div class="tb"><b>tablet</b><small>600+</small></div>
-      <div class="dt"><b>desktop</b><small>1024+ · your frame, 1440×900 default</small></div>
-    </div>
-    <div class="rticks">
-      <span>0</span><span class="k hide-s" style="left:15.23%">390</span><span style="left:23.44%">600</span><span class="k" style="left:40%">1024</span><span class="k" style="left:56.25%">1440</span><span class="hide-s" style="left:65.63%">1680</span><span style="left:100%">2560</span>
-    </div>
-    <div class="rland"><i></i><span><b>landscape</b> overlays any width under 1024 when the window is landscape and 500 tall or less: a phone on its side.</span></div>
-  </div>
-  <div class="cards bandcards">
-    <div class="card" style="--bc:var(--tok-dim)"><div class="top"><h3>phone</h3><code class="mono" style="font-size:11px;color:var(--muted)">fluid-phone:</code></div>
-      <div class="use">Portrait phones. The unit follows the width against the 390 frame.</div>
-      <table class="kv"><tr><th>base width</th><td>390</td></tr><tr><th>unit min</th><td>0.82</td></tr><tr><th>unit max</th><td>1.1</td></tr><tr><th>display damping</th><td>0.85</td></tr><tr><th>copy damping</th><td>0.6</td></tr><tr><th>container</th><td>560</td></tr><tr><th>padding</th><td>24</td></tr></table></div>
-    <div class="card" style="--bc:var(--tok-val)"><div class="top"><h3>tablet</h3><code class="mono" style="font-size:11px;color:var(--muted)">fluid-tablet:</code></div>
-      <div class="use">600px and wider: <b>the phone design, scaled up</b>, running full width.</div>
-      <table class="kv"><tr><th>base width</th><td>700</td></tr><tr><th>unit min</th><td>1.1</td></tr><tr><th>unit max</th><td>1.3</td></tr><tr><th>display damping</th><td>0.85</td></tr><tr><th>copy damping</th><td>0.6</td></tr><tr><th>container</th><td>1024</td></tr><tr><th>padding</th><td>32</td></tr></table></div>
-    <div class="card" style="--bc:var(--amber)"><div class="top"><h3>landscape</h3><code class="mono" style="font-size:11px;color:var(--muted)">fluid-landscape:</code></div>
-      <div class="use">A phone on its side, 500 tall or less: the phone design, scaled a bit, full width and clear of the notch.</div>
-      <table class="kv"><tr><th>base width</th><td>780</td></tr><tr><th>unit min</th><td>1</td></tr><tr><th>unit max</th><td>1.2</td></tr><tr><th>display damping</th><td>0.85</td></tr><tr><th>copy damping</th><td>0.6</td></tr><tr><th>container</th><td>1024</td></tr><tr><th>padding</th><td>32</td></tr></table></div>
-    <div class="card" style="--bc:var(--accent)"><div class="top"><h3>desktop</h3><code class="mono" style="font-size:11px;color:var(--muted)">lg:</code></div>
-      <div class="use">1024px and wider. Both axes against your frame: <code>min(W/1440, H/900)</code> at the default.</div>
-      <table class="kv"><tr><th>base</th><td>1440×900</td></tr><tr><th>unit min</th><td>0.58</td></tr><tr><th>unit max</th><td>none</td></tr><tr><th>display damping</th><td>0.62</td></tr><tr><th>copy damping</th><td>0.33</td></tr><tr><th>container</th><td>1680</td></tr><tr><th>padding</th><td>80</td></tr></table></div>
-  </div>
-  <p class="pcap">Every number above is a default you can set (<code>--fluid-desktop-base-width</code>, <code>--fluid-tablet-scale-max</code>, <code>--fluid-phone-container-padding</code>…),
-  and a default is a fallback for a band the design has no frame for. <b>No tablet or landscape frame is the normal case:</b>
-  the container width defaults to the desktop breakpoint (wider than any window in those bands), so the phone design runs full
-  width with a 32 gutter instead of floating in a phone-sized column. Want the old 560 column? Set
-  <code>--fluid-tablet-container-width: 560</code> and <code>--fluid-tablet-container-padding: 24</code> (same for <code>landscape</code>).
-  Keep <code>--fluid-tablet-scale-min</code> equal to <code>--fluid-phone-scale-max</code> so nothing jumps at 600.</p>
-  <p class="pcap">The band variants are exclusive, and <b>never mix one with <code>sm:</code>/<code>md:</code> on a property</b>: band variants sort after
-  every breakpoint, so they always win. Have a separately authored mobile layout? <code>bands.phone: false</code>
-  (or <code>fluid init --no-mobile</code>) keeps a flat 1px below desktop.</p>
-</section>
+<section id="one-screen">
+  <h2><svg class="lu" aria-hidden="true"><use href="#lu-layers"/></svg>The height arm: one screen, on any window</h2>
+  <p>The page follows the window's width only. A section that must be one screen opts in to the
+  height as well:</p>
+  <div class="term" tabindex="0">&lt;section class="hero" data-fluid-fit&gt;…&lt;/section&gt;
 
-<section id="type">
-  <h2><svg class="lu" aria-hidden="true"><use href="#lu-type"/></svg>Type roles: type shrinks less than the layout</h2>
-  <p>A heading shares its column with fixed measures, so type should shrink more gently than the
-  layout. A <b>type role</b> is a size curve for that: <code>--fluid-display</code> for headlines,
-  <code>--fluid-copy</code> for body and labels, plus any role you add (<code>caption</code>).
-  <b>Damping</b> is how much a role shrinks with the layout: 1 shrinks as much as the layout, 0 never
-  goes below its drawn size. Above the design frame, roles grow with the unit one to one. Plotted
-  from the engine's formula at the desktop defaults:</p>
-  <div class="chart">
-    <svg viewBox="0 0 640 316" role="img" aria-labelledby="dmp-t" id="dmp">
-      <title id="dmp-t">Chart: type scale factor against the layout unit on the desktop band. The layout unit is the diagonal. Display type (damping 0.62) and copy type (damping 0.33) sit above it below 1, hold their size below 0.711 (a 1024-wide window's unit) at 0.821 and 0.905, and match the unit above 1.</title>
-      <rect class="floorzone" x="56" y="20" width="22.4" height="260"/>
-      <line class="gr" x1="56" y1="262.7" x2="616" y2="262.7"/><line class="gr" x1="56" y1="193.3" x2="616" y2="193.3"/><line class="gr" x1="56" y1="124" x2="616" y2="124"/><line class="gr" x1="56" y1="54.7" x2="616" y2="54.7"/>
-      <line class="gr" x1="392" y1="20" x2="392" y2="280"/>
-      <line class="ax" x1="56" y1="280" x2="616" y2="280"/><line class="ax" x1="56" y1="20" x2="56" y2="280"/>
-      <text class="tk xt" x="93.3" y="296" text-anchor="middle">0.6</text><text class="tk xt" x="242.7" y="296" text-anchor="middle">0.8</text><text class="tk xt" x="392" y="296" text-anchor="middle">1.0</text><text class="tk xt" x="541.3" y="296" text-anchor="middle">1.2</text>
-      <text class="tk" x="48" y="266.7" text-anchor="end">0.6</text><text class="tk" x="48" y="197.3" text-anchor="end">0.8</text><text class="tk" x="48" y="128" text-anchor="end">1.0</text><text class="tk" x="48" y="58.7" text-anchor="end">1.2</text>
-      <text class="tk at" x="336" y="314" text-anchor="middle">--fluid (the layout unit)</text>
-      <line class="knee" x1="176.3" y1="20" x2="176.3" y2="280"/>
-      <text class="tk" x="180" y="34" style="fill:var(--bad)">type holds · 0.711</text>
-      <text class="tk ns" x="180" y="48">= 1024 / 1440</text>
-      <text class="tk sm ns" x="60" y="272">floor</text>
-      <path class="c-fluid" d="M78.4 269.6L616 20"/>
-      <path class="c-copy" d="M78.4 157L176.3 157L392 124L616 20"/>
-      <path class="c-display" d="M78.4 186.1L176.3 186.1L392 124L616 20"/>
-      <text class="lbl ns" x="84" y="150" style="fill:var(--tok-val)">copy 0.905</text>
-      <text class="lbl ns" x="84" y="180" style="fill:var(--accent)">display 0.821</text>
-      <text class="lbl ns" x="235" y="236" style="fill:var(--glyph)">layout</text>
-      <text class="lbl nw" x="84" y="150" style="fill:var(--tok-val)" aria-hidden="true">0.905</text>
-      <text class="lbl nw" x="84" y="180" style="fill:var(--accent)" aria-hidden="true">0.821</text>
-      <text class="tk ns" x="398" y="138">1440×900: all = 1</text>
-      <g id="dmp-cur"><line class="cur" x1="258.2" y1="20" x2="258.2" y2="280"/><circle class="dot" cx="258.2" cy="186.9" r="5" fill="var(--glyph)"/><circle class="dot" cx="258.2" cy="162.6" r="5" fill="var(--accent)"/><circle class="dot" cx="258.2" cy="143.5" r="5" fill="var(--tok-val)"/></g>
-    </svg>
-    <div class="clegend"><span><i style="border-color:var(--glyph);border-top-style:dashed"></i>--fluid · layout</span><span><i style="border-color:var(--accent)"></i>--fluid-display · damping 0.62</span><span><i style="border-color:var(--tok-val)"></i>--fluid-copy · damping 0.33</span><span><i style="border-color:var(--bad);border-top-style:dashed;border-top-width:1.5px"></i>type holds its size below here</span></div>
-    <div class="slider">
-      <label for="us">--fluid</label><input type="range" id="us" min="0.58" max="1.3" step="0.0001" value="0.7778" aria-describedby="ures">
-      <div class="res" id="ures">--fluid <b>0.7778</b> (1440×700) → a drawn 64 heading renders <span class="a">55.2px</span> on display, 18 copy renders <span class="g">16.7px</span>, a 120 padding is <b>93.3px</b></div>
-    </div>
-  </div>
-  <p style="margin-top:16px"><code style="white-space:normal">--fluid-display = max(--fluid, d · max(--fluid, knee) + (1 − d))</code>, where
-  <code>d</code> is the damping and the <b>knee</b> is the unit at the desktop breakpoint (1024 / 1440 = 0.711 with the default
-  frame). <b>Below it, type holds its size:</b> on a short desktop window the layout keeps shrinking toward 0.58 so the
-  section still fits, while headings stay readable.</p>
-  <div class="tblwrap"><table>
-    <tr><th>the text sits in…</th><th>use</th><th>why</th></tr>
-    <tr><td>a fixed column beside fixed measures</td><td><code>fluid-display-*</code></td><td class="d">damped: shrinks less than the layout, so the line count holds</td></tr>
-    <tr><td>a box that scales with the layout (a card, a figure)</td><td><code>fluid-text-*</code></td><td class="d">the base unit, blended toward the zoomed one for browser zoom</td></tr>
-    <tr><td>small labels and controls</td><td><code>fluid-copy-*</code></td><td class="d">damped harder (0.33): barely shrinks at all</td></tr>
-    <tr><td>the header, nav and footer</td><td><code>fluid-ui-*</code></td><td class="d">follows the width, never shrinks for a short window</td></tr>
-    <tr><td>a button, chip or icon around a label</td><td><code>fluid-copy-h-56 fluid-copy-px-24</code></td><td class="d">the box uses the label's role, so the two keep their proportion. Every role has <code>-h</code> <code>-w</code> <code>-size</code> <code>-p</code> <code>-px</code> <code>-py</code> <code>-gap</code></td></tr>
-  </table></div>
-  <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
-    <div class="card"><div class="top"><h3>--fluid-ui<em>site chrome</em></h3></div>
-      <div class="use">The header row and nav follow the width, and <b>height never pulls them below the design point</b>, so the nav stays usable on a short laptop. <code>--fluid-header-h</code> is built from it.</div>
-      <div class="mech"><b>1440×700</b>: --fluid 0.78, --fluid-ui <b>1.00</b> · <b>1024×900</b>: 0.71 and 0.71 (the nav still has to fit) · <b>2560×1440</b>: 1.60 and 1.60</div></div>
-    <div class="card"><div class="top"><h3>browser zoom<em>WCAG 1.4.4</em></h3></div>
-      <div class="use">Viewport units do not grow with Cmd/Ctrl +. A small runtime measures the zoom and type reads <code>--fluid-z</code>, so <b>text still zooms 1:1</b> while the layout keeps fitting.</div>
-      <div class="mech">One head script: Next <code>&lt;FluidHead /&gt;</code>, Vite <code>fluidPlugin()</code>, or <code>zoom.classic.js</code>. Under a strict CSP pass a <code>nonce</code>, or allow <code>FLUID_ZOOM_SHA256</code>.</div></div>
-  </div>
-</section>
-
-<section id="limits">
-  <h2><svg class="lu" aria-hidden="true"><use href="#lu-lock"/></svg>Limits, scopes and the container</h2>
-  <p>Sometimes part of a page should stop scaling: a header that stops growing past a 1680 window,
-  a panel that never shrinks below its 1280 size, a widget that should not scale at all. That is a
-  <b>limit</b>: one utility on the element, in window px. It makes the element a <b>scope</b> (part of
-  the page with its own settings), and every <code>fluid-*</code> class inside follows. On a tall
-  window, where width is the tighter axis:</p>
-  <div class="chart">
-    <svg viewBox="0 0 640 276" role="img" aria-labelledby="lim-t">
-      <title id="lim-t">Chart: the layout unit against window width from 1024 to 2560. Default: a straight line from 0.711 to 1.778. fluid-grow-until-1680 flattens at 1.167 past a 1680 window. fluid-shrink-until-1280 holds 0.889 below a 1280 window. fluid-off stays at 1.</title>
-      <line class="gr" x1="56" y1="203.3" x2="616" y2="203.3"/><line class="gr" x1="56" y1="166.7" x2="616" y2="166.7"/><line class="gr" x1="56" y1="130" x2="616" y2="130"/><line class="gr" x1="56" y1="93.3" x2="616" y2="93.3"/><line class="gr" x1="56" y1="56.7" x2="616" y2="56.7"/>
-      <line class="gr" x1="149.3" y1="20" x2="149.3" y2="240"/><line class="gr" x1="207.7" y1="20" x2="207.7" y2="240"/><line class="gr" x1="295.2" y1="20" x2="295.2" y2="240"/><line class="gr" x1="382.7" y1="20" x2="382.7" y2="240"/>
-      <line class="ax" x1="56" y1="240" x2="616" y2="240"/><line class="ax" x1="56" y1="20" x2="56" y2="240"/>
-      <text class="tk xt" x="56" y="256" text-anchor="middle">1024</text><text class="tk xt" x="149.3" y="256" text-anchor="middle">1280</text><text class="tk xt ns" x="207.7" y="256" text-anchor="middle">1440</text><text class="tk xt" x="295.2" y="256" text-anchor="middle">1680</text><text class="tk xt" x="382.7" y="256" text-anchor="middle">1920</text><text class="tk xt" x="616" y="256" text-anchor="end">2560</text>
-      <text class="tk" x="48" y="207.3" text-anchor="end">0.8</text><text class="tk" x="48" y="170.7" text-anchor="end">1.0</text><text class="tk" x="48" y="134" text-anchor="end">1.2</text><text class="tk" x="48" y="97.3" text-anchor="end">1.4</text><text class="tk" x="48" y="60.7" text-anchor="end">1.6</text>
-      <text class="tk at" x="336" y="272" text-anchor="middle">window width (CSS px)</text>
-      <path class="c-fluid" d="M56 219.6L616 24.1"/>
-      <path class="c-off" d="M56 166.7L616 166.7"/>
-      <path class="c-shrink" d="M56 187L149.3 187"/>
-      <path class="c-grow" d="M295.2 136.1L616 136.1"/>
-      <circle cx="295.2" cy="136.1" r="4" fill="var(--accent)"/><circle cx="149.3" cy="187" r="4" fill="var(--tok-dim)"/>
-      <text class="lbl ns" x="440" y="128" style="fill:var(--accent)">grow-until-1680 → 1.167</text>
-      <text class="lbl ns" x="160" y="226" style="fill:var(--tok-dim)">shrink-until-1280 → 0.889</text>
-      <text class="lbl ns" x="440" y="160" style="fill:var(--amber)">fluid-off → 1</text>
-      <text class="lbl nw" x="616" y="126" text-anchor="end" style="fill:var(--accent)" aria-hidden="true">1.167</text>
-      <text class="lbl nw" x="158" y="214" style="fill:var(--tok-dim)" aria-hidden="true">0.889</text>
-      <text class="lbl nw" x="616" y="160" text-anchor="end" style="fill:var(--amber)" aria-hidden="true">1</text>
-    </svg>
-    <div class="clegend"><span><i style="border-color:var(--glyph);border-top-style:dashed"></i>default</span><span><i style="border-color:var(--accent)"></i>fluid-grow-until-1680</span><span><i style="border-color:var(--tok-dim)"></i>fluid-shrink-until-1280</span><span><i style="border-color:var(--amber);border-top-style:dashed"></i>fluid-off</span></div>
-  </div>
-  <div class="cards">
-    <div class="card"><div class="top"><h3>fluid-grow-until-1680</h3></div><div class="use">Units stop growing: they keep the size they had at a 1680 window. Writes <code>--fluid-grow-until: 1680</code>.</div></div>
-    <div class="card"><div class="top"><h3>fluid-shrink-until-1280</h3></div><div class="use">Units stop shrinking below their 1280 size. Overrides fit-height, so use it on components, not one-screen sections.</div></div>
-    <div class="card"><div class="top"><h3>fluid-ui-grow-until-1680</h3></div><div class="use">Only <code>--fluid-ui</code> stops growing. For the site header, set it on <code>:root</code> so <code>--fluid-header-h</code> holds with it.</div></div>
-    <div class="card"><div class="top"><h3>fluid-off</h3></div><div class="use">Nothing scales inside: one drawn px is one CSS px. Browser zoom still works.</div></div>
-  </div>
+.hero { box-sizing: border-box; min-height: var(--fluid-screen); }</div>
   <ul class="rules two">
-    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-layers"/></svg>they compose</b>The innermost limit wins, <code>fluid-off</code> beats a limit on the same element, and <code>lg:fluid-grow-until-1680</code> limits only from <code>lg</code>. A limit applies only in the band that contains its width.</li>
-    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-sliders-horizontal"/></svg>any setting, any subtree</b><code>class="fluid-scope"</code> (or <code>data-fluid-scope</code>) plus a setting gives one section a different container, damping or <code>scale-min</code>. Every unit recomputes together there.</li>
-    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-search-check"/></svg>scopes are listed</b><code>fluid explain --url</code> lists every limited subtree on a live page with what inside follows the scale, and flags a limit with nothing fluid inside.</li>
-    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-ban"/></svg>the header trap</b>A limit class on <code>&lt;header&gt;</code> drifts from <code>--fluid-header-h</code> on <code>:root</code>. Use <code>:root { --fluid-ui-grow-until: 1680 }</code>; <code>fluid check</code> warns on the class.</li>
+    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-check"/></svg>inside the section</b>Every token and <code>--fluid-k</code> become <code>min(width term, height term)</code>, so content drawn for the 1050 frame fits whatever height the window has. Desktop band only.</li>
+    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-check"/></svg>--fluid-screen</b>One screen: <code>100svh</code> where supported (it does not move with the iOS toolbar), <code>100vh</code> before that. Inside the section it is never taller than the frame's height at the current scale.</li>
+    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-check"/></svg>a pinned scene</b>Put <code>data-fluid-fit</code> on the pin's stage: the stage keeps its own height and sticky position, the content inside fits the screen.</li>
+    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-ban"/></svg>never on the page</b>Inside a fit section every size depends on the height. Page-wide, each height change costs 1.0–3.2 ms per step instead of 0.07, and long pages shrink on short windows.</li>
   </ul>
-  <div class="split">
-    <div class="side"><h3><svg class="lu" aria-hidden="true"><use href="#lu-ruler"/></svg>fluid-container<em>one per section</em></h3>
-      <ul>
-        <li>The page wrapper. Max width and side padding come from the active band: <b>1680 / 80</b> on desktop (<a href="#design-frame">set from your frame</a>), <b>560 / 24</b> on phones, full width with <b>32</b> on tablet and landscape.</li>
-        <li>The padding <b>never drops below the safe-area inset</b>, so a phone on its side under <code>viewport-fit=cover</code> keeps content clear of the notch with no extra rules.</li>
-        <li>The max width <b>only grows</b>: at 2560×1440 it is 2688px, never narrower than 1680 CSS px.</li>
-        <li>Apply it once per section, on the section's inner wrapper. A text measure sits inside it and never replaces it.</li>
-        <li><code>fluid-bleed-x</code> inside it reaches the window's edges and pads back in, so a carousel track runs edge to edge while its content lines up with the container.</li>
-        <li>Changing the gutter later is one setting: <code>--fluid-desktop-container-padding: 108</code> widens every section at once.</li>
-      </ul></div>
-    <div class="side"><h3><svg class="lu" aria-hidden="true"><use href="#lu-gauge"/></svg>the content budget<em>check before building</em></h3>
-      <div class="term">$ fluid calc budget --widths 600,120,560
-row: 600 + 120 + 560 = 1280
-budget at the design frame: min(base-width 1440, container-width 1680) − 2 × padding 80 = 1280
-<span class="g">PASS — 0px to spare.</span></div>
-      <ul><li>A row over budget needs a redrawn row or widths taken from the container (<code>cqw</code>, or a fixed drawn max width). <b>A smaller padding never fixes it.</b></li></ul></div>
-  </div>
+  <div class="term" tabindex="0" style="margin-top:16px"><span class="c">$</span> <span class="p">fluid explain 1440x760</span>
+…
+The frame's height scales to 900.0px here, 140.0px more than the window: a one-screen
+section needs data-fluid-fit (fluid explain 1440x760 --fit).</div>
 </section>
 
-<section id="config">
-  <h2><svg class="lu" aria-hidden="true"><use href="#lu-split"/></svg>Structure vs settings</h2>
-  <p>There are two places to configure, and <b>every option lives in exactly one of them</b>. You
-  never set the same thing twice. Most changes are numbers, and numbers go in your CSS
-  <code>:root</code> only: the JSON file is not touched and nothing has to run.</p>
+<section id="fallbacks">
+  <h2><svg class="lu" aria-hidden="true"><use href="#lu-shield-check"/></svg>Fallbacks: nothing collapses</h2>
+  <p>A custom property accepts any text, so a browser that does not know <code>svh</code> or
+  <code>clamp()</code> keeps the value and fails where it is used: the property falls to its
+  initial value. Headings become 16px, padding becomes 0. Writing an older value first does not
+  help; only <code>@supports</code> does. <code>fluid.css</code> is layered by that rule, and each
+  browser stops at the last layer it understands:</p>
+  <div class="steps">
+    <div><b>1 · static sizes</b><span>Every token as its drawn size in rem, phone then desktop by media query. <b>Every browser in use.</b></span></div>
+    <div><b>2 · fluid sizes</b><span>The mode's formulas, inside <code>@supports (width: min(1px, 1vw))</code>. Safari 13.1, Chrome 79, Firefox 75 and later.</span></div>
+    <div><b>3 · one screen</b><span><code>--fluid-screen: 100svh</code> inside <code>@supports (height: 1svh)</code>, over a <code>100vh</code> default.</span></div>
+    <div><b>4 · the height arm</b><span><code>[data-fluid-fit]</code>, inside both guards and the desktop query.</span></div>
+    <div><b>5 · .fluid-page</b><span>Plain properties only: <code>margin-left/right: auto</code>, not <code>margin-inline</code>.</span></div>
+  </div>
+  <div class="nums">
+    <div><strong>0.35<small>%</small></strong><span>of global page views come from browsers without <code>min()</code>/<code>max()</code>/<code>clamp()</code>: they get layer 1</span></div>
+    <div><strong>1.49<small>%</small></strong><span>without <code>svh</code>/<code>lvh</code>/<code>dvh</code>: one screen is <code>100vh</code></span></div>
+    <div><strong>2.95<small>%</small></strong><span>without <code>@property</code>: tokens are unregistered and render the same</span></div>
+  </div>
+  <p class="pcap">Shares from caniuse data (caniuse-lite 1.0.30001835, December 2026). Tailwind 4
+  itself needs Safari 16.4, Chrome 111 and Firefox 128; for an audience on older devices use the
+  CSS, Sass or CSS Modules output.</p>
+  <p style="margin-top:18px">Your own CSS is held to the same rules. <code>fluid audit</code> reads
+  stylesheets and <code>&lt;style&gt;</code> blocks in <code>.astro</code>, <code>.vue</code>,
+  <code>.svelte</code> and <code>.html</code> files, and gives each finding a reason and a fix:</p>
+  <div class="term" tabindex="0"><span class="c">$</span> <span class="p">fluid audit css</span>
+error site.css:2  unguarded-unit  --h: 100svh
+       why: A custom property is valid at parse time whatever it holds, so a browser
+            without the unit keeps it and fails where it is used: the property falls
+            back to its initial value (font-size 16px, padding 0), not to an earlier
+            declaration. Measured: Safari 15.3 collapses.
+       fix: Put the declaration inside @supports (height: 1svh) (or the unit you use),
+            after a plain value outside it.
+1 error, 0 warnings in css</div>
+  <p class="pcap">The other rules: <code>unguarded-function</code>, <code>no-fallback</code>,
+  <code>dvh-size</code>, <code>vh-without-svh</code>, <code>raw-font-size</code>,
+  <code>length-times-length</code>, <code>unknown-fluid-prop</code>, <code>v2-unit</code>,
+  <code>container-units-root</code>, <code>env-no-fallback</code>, <code>overflow-above-sticky</code>,
+  <code>overflow-on-body</code>.</p>
+</section>
+
+<section id="reader">
+  <h2><svg class="lu" aria-hidden="true"><use href="#lu-zoom-in"/></svg>The reader's font size, and browser zoom</h2>
+  <p>Every size is emitted in rem against the design's root size, so a reader who set a larger
+  default font gets larger text. With a 20px default (<code>fluid explain … --font 20</code>):</p>
   <div class="tblwrap"><table>
-    <tr><th>you want to change</th><th>edit</th><th>then</th></tr>
-    <tr><td>frame sizes, gutters, container width, how far the scale shrinks or grows, type damping, limits, height on or off</td><td><code>:root</code> in your CSS</td><td><span class="ok">nothing</span>, it applies live</td></tr>
-    <tr><td>where a band starts (the tablet or desktop breakpoint), or turning a band on or off</td><td><code>fluid.config.json</code></td><td><code>fluid generate</code></td></tr>
-    <tr><td>adding a type role (<code>"caption"</code>), the <code>ui</code> or <code>zoom</code> unit on or off, Tailwind options, the class prefix, the stack or output folder</td><td><code>fluid.config.json</code></td><td><code>fluid generate</code></td></tr>
+    <tr><th>window</th><th class="num">display</th><th class="num">copy</th><th class="num">space</th></tr>
+    <tr><td>1680×1050</td><td class="num">110%</td><td class="num">117%</td><td class="num">100%</td></tr>
+    <tr><td>390×844</td><td class="num">104%</td><td class="num">110%</td><td class="num">102%</td></tr>
   </table></div>
-  <p style="margin-top:16px">The JSON decides which CSS rules exist, so changing it means
-  regenerating. The <code>:root</code> variables are the numbers inside those rules. Here is what
-  <code>fluid init</code> wrote for a Next + Tailwind v4 project:</p>
-  <div class="split">
-    <div class="side"><h3><svg class="lu" aria-hidden="true"><use href="#lu-braces"/></svg>fluid.config.json<em>structure</em></h3>
-      <div class="term">{
-  <span class="v">"$schema"</span>: "https://unpkg.com/fluid-design-cli@2/skills/fluid-design/assets/fluid.config.schema.json",
-  <span class="v">"version"</span>: 2,
-  <span class="v">"bands"</span>: {
-    <span class="v">"phone"</span>: true,
-    <span class="v">"tablet"</span>: { "minWidth": 600 },
-    <span class="v">"landscape"</span>: { "maxHeight": 500 },
-    <span class="v">"desktop"</span>: { "minWidth": 1024 }
-  },
-  <span class="v">"output"</span>: { "integration": "next" }
-}</div>
-      <ul>
-        <li>Which <b>bands</b> exist and their breakpoints, the <b>role</b> names (add <code>"caption"</code>), the <b>prefix</b>, <code>ui</code> and <code>zoom</code> on or off, the output <b>stack</b> and folder.</li>
-        <li>Your editor validates it against the published schema; no copy lands in your project.</li>
-        <li><code>output.editor: true</code> also writes the VS Code settings autocomplete and a <code>settings.reference.css</code>.</li>
-      </ul>
-      <div class="how">change it → <b>fluid generate</b> (or keep <b>generate --watch</b> running)</div></div>
-    <div class="side"><h3><svg class="lu" aria-hidden="true"><use href="#lu-sliders-horizontal"/></svg>your :root<em>43 settings</em></h3>
-      <div class="term">@import 'tailwindcss';
-@import '../styles/fluid/fluid.css';
-
-:root {
-  --brand: #796100;
-
-  <span class="c">/* fluid settings: `npm run fluid -- settings`</span>
-  <span class="c">   lists every one with its default */</span>
-  <span class="v">--fluid-phone-scale-min</span>: 0.8;
-  <span class="v">--fluid-desktop-display-damping</span>: 0.7;
-  <span class="v">--fluid-desktop-scale-max</span>: 1.4;
-}</div>
-      <ul>
-        <li>Frame sizes, unit min and max, damping per band and role, the container, header heights, limits, the zoom text range.</li>
-        <li>An invalid value falls back to its default; <code>fluid check</code> flags a typo with a suggestion. <code>fluid settings</code> lists them all.</li>
-      </ul>
-      <div class="how now">change it → <b>nothing to run</b>: live, no regenerate</div></div>
-  </div>
-  <p class="pcap"><b>One import</b> brings the units, the settings, the base layer, the breakpoints, the band variants and the utilities.
-  Everything is generated into one folder (<code>src/styles/fluid/</code> by default): <code>fluid.css</code>, <code>base.css</code>,
-  <code>fluid.ts</code>, <code>cn.ts</code> / <code>_index.scss</code> / <code>fluid.stylex.ts</code>,
-  <code>runtime/</code>, <code>integrations/</code> and a plain-words <code>README.md</code>. The decisions are logged in a short <code>FLUID.md</code>.
-  Every key and setting with its default: <a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/config.md">config.md</a>.</p>
-</section>
-
-<section id="cli">
-  <h2><svg class="lu" aria-hidden="true"><use href="#lu-terminal"/></svg>The fluid CLI</h2>
-  <p>The skill drives one CLI, and so can you. A real session in a fresh Next + Tailwind v4
-  project, then a live check of this page's own demo frame (served locally, checked from a
-  CSS-stack project, the stack the frame uses):</p>
-  <div class="tx">
-    <div class="txrow"><div class="term" tabindex="0" aria-label="fluid init transcript"><span class="c">$</span> <span class="p">fluid init --yes</span>
-<span class="g">✓</span> fluid.config.json (tailwind-v4, next)
-<span class="g">✓</span> src/styles/fluid: 11 files (11 changed) · build 2.1.0+174db8f4
-<span class="g">✓</span> src/app/globals.css: added @import '../styles/fluid/fluid.css';,
-  and a commented settings starter in your :root
-<span class="g">✓</span> package.json: "fluid" script
-  (npm run fluid -- check · explain 390x844 · settings · generate)
-
-Browser zoom:
-  app/layout.tsx:  import { FluidHead } from '…/src/styles/fluid/integrations/next'
-                   →  &lt;head&gt;&lt;FluidHead /&gt;&lt;/head&gt;</div>
-      <aside><b>init <span class="st">once</span></b>Detects the stack and framework, writes the config, generates, adds the one import and a <code>fluid</code> npm script, so teammates and CI run <code>npm run fluid -- check</code> without the skill. On a terminal it asks the design questions (stack, framework, stylesheet, desktop frame, breakpoints, mobile bands, max width); every answer is also a flag: <code>--desktop 1600x1000</code>, <code>--phone 402</code>, <code>--no-mobile</code>, <code>--set --fluid-desktop-scale-max=1.4</code>. <code>--brownfield</code> leaves an existing site's CSS alone.</aside></div>
-    <div class="txrow"><div class="term" tabindex="0" aria-label="fluid check transcript"><span class="c">$</span> <span class="p">fluid check</span>
-<span class="g">✓</span> generated files match fluid.config.json
-<span class="g">✓</span> settings: nothing to flag
-<span class="g">OK</span></div>
-      <aside><b>check <span class="st">CI gate</span></b>Config, generated files, settings lint and the source rules (a <code>cn</code> without <code>withFluid</code>, a limit on <code>&lt;header&gt;</code>, a band variant mixed with a breakpoint). Non-zero on problems; no browser needed. In CI: <code>npm run fluid -- check</code>.</aside></div>
-    <div class="txrow"><div class="term hs" tabindex="0" aria-label="fluid explain transcript"><span class="c">$</span> <span class="p">fluid explain 1440x700</span>
-1440×700 → desktop: 1024px and wider: your desktop design frame (default 1440×900)
-  --fluid                    <span class="i">0.7778</span>       100 drawn px = 77.8 CSS px
-  --fluid-display            <span class="i">0.8622</span>       64 drawn px = 55.2 CSS px
-  --fluid-copy               <span class="i">0.9267</span>       64 drawn px = 59.3 CSS px
-  --fluid-ui                 <span class="i">1.0000</span>
-  --fluid-container-padding  62.2px
-  settings in play (desktop):
-    --fluid-desktop-base-height            900      default
-    --fluid-desktop-display-damping        0.62     default
-    <span class="c">…</span></div>
-      <aside><b>explain <span class="st">why</span></b>Every unit at a viewport, and which default or <code>file:line</code> each value came from. <code>--set --fluid-grow-until=1680</code> answers a what-if without editing anything; <code>--at 'header'</code> explains one element.</aside></div>
-    <div class="txrow"><div class="term hs" tabindex="0" aria-label="fluid explain with url transcript"><span class="c">$</span> <span class="p">fluid explain 1440x700 --url http://127.0.0.1:4391/demo/ --brief</span>
-  --fluid            page 0.7778   expected 0.7778
-  --fluid-display    page 0.8622   expected 0.8622
-  --fluid-copy       page 0.9267   expected 0.9267
-  --fluid-ui         page 1.0000   expected 1.0000
-
-  <span class="g">✓ OK: the page's units match (worst drift 1.2e-5)</span></div>
-      <aside><b>explain --url <span class="st">verdict</span></b>Reads the live page in a real browser: <b>OK</b> (exit 0), <b>STALE</b>, <b>MISMATCH</b> or <b>V1</b> (1), <b>MISSING</b> (2). STALE almost always means an open tab kept an old stylesheet after a dev-server restart: close it and open a fresh one. A stale stylesheet looks exactly like broken code.</aside></div>
-  </div>
+  <p style="margin-top:16px">Browser zoom (Cmd/Ctrl +) is different: it makes the window narrower in
+  CSS px, so a page sized by the window keeps its look and text does not grow. At 125% on a
+  1680×1050 screen, display text is 88% and body text 93% of its drawn size in CSS px. With
+  <code>"zoom": true</code> a small script, first in <code>&lt;head&gt;</code>, measures the zoom and
+  the type tokens compensate: 100% in CSS px, so text grows with zoom (WCAG 1.4.4) while the layout
+  still fits the zoomed window (1.4.10).</p>
   <div class="tblwrap"><table>
-    <tr><th>command</th><th>what it does</th></tr>
-    <tr><td class="dim">init</td><td>asks the design questions (or takes flags), writes the config, generates, wires the import, your settings and the <code>fluid</code> npm script</td></tr>
-    <tr><td class="dim">generate [--watch]</td><td>writes the output folder from the config; refuses to overwrite a hand edit; CRLF- and formatter-safe</td></tr>
-    <tr><td class="dim">check</td><td>the CI gate: config, generated files, settings lint, source rules</td></tr>
-    <tr><td class="dim">settings [--json]</td><td>every setting with its default (what you can put in your <code>:root</code>)</td></tr>
-    <tr><td class="dim">explain WxH</td><td>every unit at a viewport and where it came from; <code>--url</code> for the live page, its verdict and every scope</td></tr>
-    <tr><td class="dim">probe &lt;url&gt;</td><td>a one-shot freshness verdict</td></tr>
-    <tr><td class="dim">migrate [--write]</td><td>moves a v1 config to v2</td></tr>
-    <tr><td class="dim">calc · verify · audit</td><td>maths tables and the content budget · the Playwright viewport matrix with a real browser-zoom row · the static source audit</td></tr>
+    <tr><th>framework</th><th>head file</th><th>under a CSP</th></tr>
+    <tr><td>HTML</td><td><code>zoom.classic.js</code>, a classic script before <code>fluid.css</code></td><td>its file is same-origin</td></tr>
+    <tr><td>Astro</td><td><code>&lt;FluidHead /&gt;</code></td><td>adds its hash to Astro's <code>security.csp</code></td></tr>
+    <tr><td>Next.js</td><td><code>&lt;FluidHead nonce={nonce} /&gt;</code></td><td>the nonce from <code>proxy.ts</code></td></tr>
   </table></div>
 </section>
 
 <section id="stacks">
-  <h2><svg class="lu" aria-hidden="true"><use href="#lu-blocks"/></svg>Four stacks, one set of units</h2>
-  <p>Every stack spends the same custom properties, defined once in the generated <code>fluid.css</code>;
-  only the authoring surface differs. The same hero, four spellings:</p>
-  <div class="tabs" role="tablist" aria-label="styling stack" id="tabs">
-    <button type="button" role="tab" id="t-tw" aria-controls="p-tw" aria-selected="true">Tailwind v4</button>
-    <button type="button" role="tab" id="t-css" aria-controls="p-css" aria-selected="false" tabindex="-1">CSS</button>
-    <button type="button" role="tab" id="t-scss" aria-controls="p-scss" aria-selected="false" tabindex="-1">SCSS</button>
-    <button type="button" role="tab" id="t-sx" aria-controls="p-sx" aria-selected="false" tabindex="-1">StyleX</button>
+  <h2><svg class="lu" aria-hidden="true"><use href="#lu-blocks"/></svg>Three frameworks, four stylings, one set of tokens</h2>
+  <p><code>fluid init</code> reads <code>package.json</code> for the framework (Next, Astro, else
+  HTML) and the styling (Tailwind 4, Sass, <code>*.module.css</code> files, else CSS), and prints the
+  one import for your project.</p>
+  <div class="tblwrap"><table>
+    <tr><th>framework</th><th>import once</th><th>zoom head</th></tr>
+    <tr><td>HTML, Vite, a static-site generator</td><td><code>&lt;link rel="stylesheet" href="/fluid/fluid.css"&gt;</code></td><td><code>zoom.classic.js</code></td></tr>
+    <tr><td>Astro 7</td><td><code>import '../styles/fluid/fluid.css'</code> in the layout</td><td><code>&lt;FluidHead /&gt;</code></td></tr>
+    <tr><td>Next.js 16</td><td><code>fluid.css</code> in the root layout, or <code>tailwind.css</code> in <code>globals.css</code></td><td><code>&lt;FluidHead nonce={…} /&gt;</code></td></tr>
+  </table></div>
+  <p style="margin-top:18px">The same hero, in each styling:</p>
+  <div class="tabs" role="tablist" aria-label="styling" id="tabs">
+    <button type="button" role="tab" id="t-css" aria-controls="p-css" aria-selected="true">CSS</button>
+    <button type="button" role="tab" id="t-scss" aria-controls="p-scss" aria-selected="false" tabindex="-1">Sass</button>
+    <button type="button" role="tab" id="t-mod" aria-controls="p-mod" aria-selected="false" tabindex="-1">CSS Modules</button>
+    <button type="button" role="tab" id="t-tw" aria-controls="p-tw" aria-selected="false" tabindex="-1">Tailwind 4</button>
   </div>
-  <div class="tabpanel" role="tabpanel" id="p-tw" aria-labelledby="t-tw">
-    <div class="term" tabindex="0">&lt;section class="fluid-py-48 lg:fluid-py-120 lg:fluid-h-900"&gt;
-  &lt;div class="fluid-container"&gt;
-    &lt;h1 class="fluid-display-40/44 lg:fluid-display-64/72"&gt;…&lt;/h1&gt;
-    &lt;p class="fluid-copy-16/24 lg:fluid-copy-18/28"&gt;…&lt;/p&gt;
-    &lt;a class="fluid-copy-h-56 fluid-copy-px-24 fluid-copy-14/20"&gt;…&lt;/a&gt;
-  &lt;/div&gt;
-&lt;/section&gt;</div>
-    <p>The phone number unprefixed, the desktop one behind <code>lg:</code>. Bare numbers in 0.25 steps, anything else bracketed (<code>fluid-p-[8.3]</code>); <code>/lh</code> is drawn px, not a ratio. The button's box reads the same role as its label, so the two scale together. Components that take <code>className</code> need a <code>cn</code> that knows the fluid classes: keep yours and extend it with <code>withFluid</code>.</p>
-  </div>
-  <div class="tabpanel" role="tabpanel" id="p-css" aria-labelledby="t-css" hidden>
-    <div class="term" tabindex="0">.hero { padding: 80px 24px 40px; }
+  <div class="tabpanel" role="tabpanel" id="p-css" aria-labelledby="t-css">
+    <div class="term" tabindex="0">.hero    { box-sizing: border-box; min-height: var(--fluid-screen); padding-block: var(--space-section); }
+.hero h1 { font-size: var(--text-display); }
 @media (min-width: 1024px) {
-  .hero { padding-block: calc(120 * var(--fluid)); height: calc(900 * var(--fluid)); }
-  .hero h1 { font-size: calc(64 * var(--fluid-display)); line-height: calc(72 * var(--fluid-display)); }
+  .hero  { display: grid; grid-template-columns: calc(720 * var(--fluid-k)) 1fr; }
 }</div>
-    <p>Plain <code>var()</code> inside each band's media query, plus one class, <code>.fluid-container</code>. CSS Modules is the same stack. Classic <code>min-width</code> syntax keeps your own queries at the Safari 15.4 floor.</p>
+    <p>Plain <code>var()</code>, in any stylesheet: global CSS, Astro scoped styles, a Vue or Svelte component. The desktop query is the band's own width, 1024.</p>
   </div>
   <div class="tabpanel" role="tabpanel" id="p-scss" aria-labelledby="t-scss" hidden>
-    <div class="term" tabindex="0">@use 'fluid' as fd;
+    <div class="term" tabindex="0">@use '../styles/fluid';   <span class="c">// the folder: Sass loads its _index.scss</span>
 
 .hero {
-  @include fd.fluid-desktop {
-    padding-block: fd.fluid(120);
-    @include fd.fluid-type(64, 72);
-  }
+  min-height: fluid.token(screen);
+  padding-block: fluid.token(space-section);
+  h1 { font-size: fluid.token(text-display); }
+  @include fluid.desktop { grid-template-columns: fluid.k(720) 1fr; }
 }</div>
-    <p>Functions (<code>fd.fluid()</code>, <code>fd.fluid-display()</code>, <code>fd.fluid-copy()</code>, <code>fd.fluid-ui()</code>…) that work on any property, exclusive band mixins and <code>fd.fluid-bleed-x</code>, on top of the same <code>fluid.css</code>. The functions <code>@error</code> on a number that already has a unit, so the silent <code>64px * var(--fluid)</code> failure becomes a build error.</p>
+    <p><code>token()</code> and <code>k()</code> write the same <code>var()</code>s; the band mixins write the same queries. <code>@use</code> the folder, not <code>…/fluid/fluid</code>: Vite and Turbopack resolve that to <code>fluid.css</code>.</p>
   </div>
-  <div class="tabpanel" role="tabpanel" id="p-sx" aria-labelledby="t-sx" hidden>
-    <div class="term" tabindex="0">import * as stylex from '@stylexjs/stylex'
-import { fluid, fluidDisplay } from './styles/fluid/fluid.stylex'
+  <div class="tabpanel" role="tabpanel" id="p-mod" aria-labelledby="t-mod" hidden>
+    <div class="term" tabindex="0"><span class="c">/* Hero.module.css: fluid.css is imported once, globally */</span>
+.hero  { min-height: var(--fluid-screen); padding-block: var(--space-section); }
+.title { font-size: var(--text-display); }</div>
+    <p>Modules scope class names, not custom properties, so they read the global tokens directly. Tailwind projects get the <code>fluid-</code> prefix: <code>var(--fluid-text-display)</code>.</p>
+  </div>
+  <div class="tabpanel" role="tabpanel" id="p-tw" aria-labelledby="t-tw" hidden>
+    <div class="term" tabindex="0"><span class="c">/* globals.css */</span>
+@import "tailwindcss";
+@import "../src/styles/fluid/tailwind.css";
 
-const s = stylex.create({
-  hero: { paddingBlock: { default: '40px', '@media (min-width: 1024px)': fluid(120) } },
-  title: { fontSize: { default: fluidDisplay(40), '@media (min-width: 1024px)': fluidDisplay(64) } },
-})</div>
-    <p>Typed helpers that return <code>calc()</code> strings, plus <code>fluidContainer</code> as a style object. The units stay plain global CSS: StyleX's <code>defineVars</code> cannot express a variable whose formula reads a sibling, which every unit does. The media key is <code>DESKTOP_QUERY</code> from <code>fluid.ts</code>.</p>
+&lt;section data-fluid-fit class="min-h-fluid-screen py-section px-fluid-gutter"&gt;
+  &lt;h1 class="text-display"&gt;…&lt;/h1&gt;
+  &lt;div class="grid fluid-desktop:grid-cols-3 gap-gap"&gt;…&lt;/div&gt;
+&lt;/section&gt;</div>
+    <p>The tokens become theme values (<code>@theme inline</code>, so each utility writes the <code>var()</code> and resolves inside a fit section too), plus <code>fluid-phone:</code> and <code>fluid-desktop:</code> variants. Use <code>min-h-fluid-screen</code> alone: Tailwind orders utilities itself, so <code>min-h-screen</code> next to it would win.</p>
   </div>
-  <div class="tblwrap"><table class="mx">
-    <tr><th>what you get</th><th>Tailwind v4</th><th>CSS</th><th>SCSS</th><th>StyleX</th></tr>
-    <tr><td>the units, settings and <code>fluid-container</code></td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
-    <tr><td><code>fluid-*</code> utilities for every spacing, size and type family, and box sizes on each type role</td><td class="y">✓</td><td class="n">—</td><td class="n">—<small>functions</small></td><td class="n">—<small>helpers</small></td></tr>
-    <tr><td><code>fluid-bleed-x</code>: an edge-to-edge strip aligned with the container</td><td class="y">✓</td><td class="y">✓<small>class</small></td><td class="y">✓<small>mixin</small></td><td class="y">✓<small>class</small></td></tr>
-    <tr><td>band variants <code>fluid-phone:</code> <code>fluid-tablet:</code> <code>fluid-landscape:</code></td><td class="y">✓</td><td class="n">—</td><td class="y">✓<small>mixins</small></td><td class="n">—</td></tr>
-    <tr><td>class merging (<code>cn.ts</code>, <code>withFluid</code>) + IntelliSense</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
-    <tr><td>a build error on <code>64px * unit</code></td><td class="n">—</td><td class="n">—</td><td class="y">✓</td><td class="y">✓<small>typed</small></td></tr>
-    <tr><td><code>fluid.ts</code>: <code>DESKTOP_QUERY</code>, <code>MEDIA</code>, <code>fluidPx()</code> for motion code</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
-    <tr><td>tested on a production site</td><td class="y">✓<small>Next.js</small></td><td class="n">—<small>tests only</small></td><td class="n">—<small>tests only</small></td><td class="n">—<small>tests only</small></td></tr>
-    <tr><td>browser floor</td><td><small>Tailwind v4's own</small></td><td colspan="3"><small>Safari 15.4 · Chrome 108 · Firefox 101</small></td></tr>
-  </table></div>
-  <p class="pcap"><code>fluidPx(n, unit, el)</code> turns a drawn number into CSS px at an element, limits included, for GSAP or Motion
-  distances. Tailwind 3 cannot run functional utilities: <code>fluid init</code> picks the CSS stack and recommends the upgrade.</p>
 </section>
 
-<section id="proof">
-  <h2><svg class="lu" aria-hidden="true"><use href="#lu-badge-check"/></svg>Verification and proof</h2>
-  <p>The engine is plain CSS, so it is tested in real browsers against an independent JS model of the
-  maths, not by reading the stylesheet. The numbers below come from the repository's suites, re-run
-  for this page:</p>
-  <div class="nums">
-    <div><strong>19,554<small>checks</small></strong><span><b>0 failures</b>: every band, limit and config variant against the model in Chromium, WebKit and Firefox (<code>tests/engine-matrix.mjs</code>)</span></div>
-    <div><strong>7,548<small>checks</small></strong><span>the SCSS module's functions, band and limit mixins, compiled by real Sass and measured in three browsers (<code>tests/scss-browser.mjs</code>)</span></div>
-    <div><strong>8.86<small>ms</small></strong><span>per resize step in WebKit on a 2,000-element page spending the units (5.31 in Chromium); CI guards that 50 limit scopes cost at most 1.6× (<code>tests/resize-perf.mjs</code>)</span></div>
-    <div><strong>3<small>OSes</small></strong><span>CI runs the zero-browser suite on <b>Ubuntu, macOS and Windows</b>, and the real-browser suites in Chromium, WebKit and Firefox</span></div>
-    <div><strong>15.4</strong><span>the Safari floor on the CSS, SCSS and StyleX stacks, with <b>Chrome 108</b> and <b>Firefox 101</b>; Tailwind's is Tailwind v4's own</span></div>
-    <div><strong>18<small>references</small></strong><span>each rule records the bug it prevents and the measurement behind it, from a production marketing site</span></div>
+<section id="cli">
+  <h2><svg class="lu" aria-hidden="true"><use href="#lu-terminal"/></svg>The fluid CLI</h2>
+  <p>The skill drives one CLI, and so can you. A real session in an empty project:</p>
+  <div class="tx">
+    <div class="txrow"><div class="term" tabindex="0" aria-label="fluid init transcript"><span class="c">$</span> <span class="p">fluid init --yes</span>
+<span class="g">✓</span> fluid.config.json: frame mode, frame 1680×1050, phone 390,
+  css on html, 10 starter tokens (replace them with the design's sizes)
+<span class="g">✓</span> wrote fluid/fluid.css
+<span class="g">✓</span> wrote fluid/fluid.js
+<span class="g">✓</span> wrote fluid/fluid.d.ts
+<span class="g">✓</span> wrote fluid/README.md
+<span class="g">✓</span> package.json: "fluid" script (npm run fluid -- check)</div>
+      <aside><b>init <span class="st">once</span></b>Detects the framework and styling, writes the config, generates, and adds a <code>fluid</code> npm script so teammates and CI run <code>npm run fluid -- check</code> without the skill. On a terminal it asks for the frame, the phone and the mode; every answer is also a flag: <code>--frame 1440x900</code>, <code>--phone 402</code>, <code>--mode range</code>, <code>--zoom</code>.</aside></div>
+    <div class="txrow"><div class="term" tabindex="0" aria-label="fluid add transcript"><span class="c">$</span> <span class="p">fluid add text-hero 120/48 --role display</span>
+<span class="g">✓</span> text-hero: display, 120 desktop / 48 phone
+<span class="g">✓</span> wrote fluid/fluid.css
+…</div>
+      <aside><b>add <span class="st">per size</span></b>A token as drawn, <code>desktop/phone</code> (and <code>/tablet</code>), then regenerates. Or edit <code>fluid.config.json</code> and run <code>fluid generate</code>; <code>--watch</code> while designing.</aside></div>
+    <div class="txrow"><div class="term hs" tabindex="0" aria-label="fluid explain transcript"><span class="c">$</span> <span class="p">fluid explain 1420x888</span>
+1420×888
+band desktop · frame mode · one drawn px = 0.845px
+
+token          role     drawn  px     % of drawn
+text-display   display  80     72.3   90%
+text-body      copy     18     17.1   95%
+space-section  space    140    118.3  85%
+fluid-gutter   space    80     67.6   85%</div>
+      <aside><b>explain <span class="st">any window</span></b>Every token in px as the browser computes it. <code>--fit</code> for inside a one-screen section, <code>--zoom 1.25</code> for browser zoom, <code>--font 20</code> for a reader's default font size, <code>--json</code> for scripts.</aside></div>
+    <div class="txrow"><div class="term" tabindex="0" aria-label="fluid check transcript"><span class="c">$</span> <span class="p">fluid check</span>
+<span class="g">✓</span> fluid.config.json: frame mode, frame 1680×1050, phone 390, 11 tokens
+<span class="g">✓</span> generated files are current
+<span class="g">✓</span> audit: 0 errors, 0 warnings</div>
+      <aside><b>check <span class="st">CI gate</span></b>The config, the generated folder against it, and the audit's errors. Exit 1 on a problem, 2 on a usage or config error; no browser needed.</aside></div>
   </div>
-  <p style="margin-top:22px">And in your project, the same gates the skill runs before it calls the work done:</p>
-  <div class="steps">
-    <div><b><svg class="lu" aria-hidden="true"><use href="#lu-check"/></svg>fluid check</b><span>Config, generated files, settings lint and source rules. Resolve every error <b>and every warning</b>; put it in CI.</span></div>
-    <div><b><svg class="lu" aria-hidden="true"><use href="#lu-search-check"/></svg>fluid audit src</b><span>A static scan for the silent failure modes: <code>dvh</code> on scaled boxes, a limit on children, a <code>/1.5</code> line-height ratio.</span></div>
-    <div><b><svg class="lu" aria-hidden="true"><use href="#lu-monitor-smartphone"/></svg>fluid verify &lt;url&gt; --screens</b><span>Widths 1024–2560 × heights 640–1440 plus the phone, tablet and landscape set: horizontal overflow, every unit against the maths, one-screen fit, grid column counts, and a <b>real browser-zoom row</b>. Again with <code>--browser webkit</code> and <code>--browser firefox</code>.</span></div>
-    <div><b><svg class="lu" aria-hidden="true"><use href="#lu-ruler"/></svg>your frame, pixel for pixel</b><span>The calibration point: at the frame's own size (1440×900 by default) the page must match the design exactly.</span></div>
-    <div class="dev"><b><svg class="lu" aria-hidden="true"><use href="#lu-smartphone"/></svg>a real device</b><span>The iOS toolbar tint, the <code>lvh</code> shortfall and safe areas can only be verified on a phone. The skill reports this gate as open rather than claiming it.</span></div>
-  </div>
+  <div class="tblwrap" style="margin-top:18px"><table>
+    <tr><th>command</th><th>does</th></tr>
+    <tr><td><code>fluid generate [--check] [--watch]</code></td><td>writes the output folder from the config; refuses to overwrite a hand-edited file</td></tr>
+    <tr><td><code>fluid audit [dir]</code></td><td>the source rules: fallbacks, viewport units, sticky pins, v2 leftovers</td></tr>
+    <tr><td><code>fluid verify &lt;url&gt;</code></td><td>Chromium, Firefox and WebKit against the model: <code>build</code>, <code>fidelity</code> (within 0.5px at seven windows), <code>fit</code>, <code>font</code>, <code>fallback</code> (every <code>@supports</code> removed), <code>perf</code>. Needs Playwright.</td></tr>
+    <tr><td><code>fluid migrate [--write]</code></td><td>converts a fluid-design 2 project: the config, and every place that used a v2 unit</td></tr>
+  </table></div>
+</section>
+
+<section id="cost">
+  <h2><svg class="lu" aria-hidden="true"><use href="#lu-gauge"/></svg>What it costs</h2>
+  <p><code>npm run bench</code> in the repository: a 40-section page with 280 cards, style and layout
+  forced and timed per step. Median ms per step, Chromium / WebKit / Firefox, December 2026:</p>
+  <div class="tblwrap"><table>
+    <tr><th>variant</th><th class="num">first render</th><th class="num">width resize</th><th class="num">height resize</th></tr>
+    <tr><td><code>static</code></td><td class="num">1.7 / 6.7 / 2.2</td><td class="num">0.7 / 3.0 / 0.9</td><td class="num">0.02 / 0.04 / 0.04</td></tr>
+    <tr><td><code>range</code></td><td class="num">1.6 / 6.7 / 2.2</td><td class="num">2.2 / 5.1 / 1.6</td><td class="num">0.07 / 0.1 / 0.07</td></tr>
+    <tr><td><code>frame</code></td><td class="num">1.6 / 6.7 / 2.2</td><td class="num">2.2 / 5.1 / 1.8</td><td class="num">0.07 / 0.1 / 0.07</td></tr>
+    <tr><td><code>frame</code> without <code>@property</code></td><td class="num">1.6 / 6.6 / 2.2</td><td class="num">2.3 / 5.2 / 1.7</td><td class="num">0.38 / 1.1 / 0.36</td></tr>
+    <tr><td><code>frame</code>, whole page in <code>[data-fluid-fit]</code></td><td class="num">1.6 / 6.7 / 2.3</td><td class="num">1.7 / 4.4 / 1.6</td><td class="num">1.3 / 3.2 / 1.0</td></tr>
+    <tr><td>container units on every section and card</td><td class="num">5.7 / 14.1 / 6.9</td><td class="num">10.3 / 17.9 / 6.3</td><td class="num">3.7 / 0.1 / 0.1</td></tr>
+  </table></div>
+  <ul class="rules two">
+    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-check"/></svg>scrolling is free</b>No size reads the scroll position, in any mode.</li>
+    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-check"/></svg>height changes are free</b>Outside fit sections nothing reads the height, and the registered tokens keep it that way (0.07 ms, against 0.38 unregistered).</li>
+    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-ban"/></svg>no page-wide container units</b>They cost 3–5× on every resize and first render. Container queries belong to components reused at different widths.</li>
+    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-ban"/></svg>no size transitions</b>Animate <code>transform</code> and <code>opacity</code>; take distances from <code>k()</code> in <code>fluid.js</code>.</li>
+  </ul>
+</section>
+
+<section id="motion">
+  <h2><svg class="lu" aria-hidden="true"><use href="#lu-split"/></svg>Works with scroll-animation</h2>
+  <p>fluid-design sizes things; <a href="https://github.com/gabros20/scroll-animation-skill">scroll-animation</a>
+  moves them. The two packs are tested together in three engines with a pinned scene, a rail and a
+  marquee.</p>
+  <ul class="rules two">
+    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-check"/></svg>no shared properties</b><code>fluid.css</code> never writes <code>transform</code>, <code>translate</code>, <code>scale</code>, <code>opacity</code>, <code>overflow</code> or <code>will-change</code>.</li>
+    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-check"/></svg>a pin that fits</b><code>data-fluid-fit</code> on a <code>motion-pin</code> stage: the stage keeps <code>100lvh</code> and its sticky position, the acts inside fit the screen.</li>
+    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-check"/></svg>numbers for motion code</b><code>px('space-gap', el)</code>, <code>k(240)</code> and <code>DESKTOP_QUERY</code> from the generated <code>fluid.js</code>, read inside a refresh callback.</li>
+    <li><b><svg class="lu" aria-hidden="true"><use href="#lu-ban"/></svg>no overflow above a pin</b><code>fluid audit</code> flags <code>overflow: hidden</code> on an ancestor of a sticky element, which stops the pin.</li>
+  </ul>
 </section>
 
 <section id="refs">
   <h2><svg class="lu" aria-hidden="true"><use href="#lu-compass"/></svg>Pick by job</h2>
   <p>The skill triggers on what people say, even without the word "fluid". Its
-  <code>SKILL.md</code> is a router: preflight first, then only the references the task touches.</p>
-  <div class="strip" aria-label="what you ask, and what the skill reads">
-    <a href="#r-scale"><span class="q">"Scale with the viewport" · "fit one screen"</span><span class="a">fluid-scale.md</span></a>
-    <a href="#r-section"><span class="q">"Match the Figma at every size"</span><span class="a">section-recipe.md</span></a>
-    <a href="#r-type"><span class="q">Fluid type, <code>clamp()</code>/<code>vw</code>/<code>svh</code> sizing</span><span class="a">typography.md</span></a>
-    <a href="#r-migrate"><span class="q">"Convert this Tailwind site to fluid scaling"</span><span class="a">brownfield-migration.md</span></a>
-    <a href="#r-ios"><span class="q">iOS Safari viewport bugs, the toolbar tint</span><span class="a">ios-safari.md</span></a>
-    <a href="#r-verify"><span class="q">Broken after a CSS edit and a dev-server restart</span><span class="a">verification.md §6</span></a>
-  </div>
-  <p style="margin-top:22px">All eighteen, grouped by when you need them:</p>
+  <code>SKILL.md</code> routes by framework, then by styling, then by task, and reads only the
+  references the task touches. All eighteen:</p>
   <dl class="refmap">
     <div class="refrow">
-      <dt class="reflabel"><svg class="lu" aria-hidden="true"><use href="#lu-compass"/></svg>before any code<span class="ct">2</span></dt>
+      <dt class="reflabel"><svg class="lu" aria-hidden="true"><use href="#lu-compass"/></svg>set up<span class="ct">4</span></dt>
       <dd class="refchips">
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/preflight.md">preflight.md</a></code><span class="d">always first: stack, design frames, bands, container, roles, ceiling, zoom, each with a default and a detection hint</span></span>
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/config.md">config.md</a></code><span class="d">generated: every structure key and setting with its default</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/start.md">start.md</a></code><span class="d">the first pass: what to look at, the questions that decide the setup, the commands</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/frame.md">frame.md</a></code><span class="d">reading the frame and the sizes off a design file</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/modes.md">modes.md</a></code><span class="d">what each mode computes, when to choose it, what it costs</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/config.md">config.md</a></code><span class="d">generated: every config key with its default</span></span>
       </dd>
     </div>
-    <div class="refrow" id="r-scale">
-      <dt class="reflabel"><svg class="lu" aria-hidden="true"><use href="#lu-ruler"/></svg>the model<span class="ct">6</span></dt>
+    <div class="refrow">
+      <dt class="reflabel"><svg class="lu" aria-hidden="true"><use href="#lu-blocks"/></svg>by stack<span class="ct">4</span></dt>
       <dd class="refchips">
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/fluid-scale.md">fluid-scale.md</a></code><span class="d">the base unit: drawn number × unit, the two axes, the design frame, the ceiling</span></span>
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/units.md">units.md</a></code><span class="d">type roles and damping, the ui unit, the header height, the container units</span></span>
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/bands.md">bands.md</a></code><span class="d">phone, tablet, landscape, desktop: switches, continuity, full width</span></span>
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/limits-and-scopes.md">limits-and-scopes.md</a></code><span class="d">one scale per page; limits and scopes</span></span>
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/browser-zoom.md">browser-zoom.md</a></code><span class="d">WCAG 1.4.4: the head script, CSP, detection, the handover</span></span>
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/contract.md">contract.md</a></code><span class="d">the checked vocabulary: browser floor, utilities, <code>fluid.ts</code> exports, what motion code reads</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/stack-html.md">stack-html.md</a></code><span class="d">plain HTML, a static-site generator, vanilla Vite</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/stack-astro.md">stack-astro.md</a></code><span class="d">Astro 7: the import, FluidHead under CSP, scoped styles</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/stack-next.md">stack-next.md</a></code><span class="d">Next.js 16: the root layout, a nonce, Tailwind 4, the Pages Router</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/styling.md">styling.md</a></code><span class="d">CSS, Sass, CSS Modules and Tailwind 4, with the traps of each</span></span>
       </dd>
     </div>
-    <div class="refrow" id="r-section">
-      <dt class="reflabel"><svg class="lu" aria-hidden="true"><use href="#lu-blocks"/></svg>build a section<span class="ct">6</span></dt>
+    <div class="refrow">
+      <dt class="reflabel"><svg class="lu" aria-hidden="true"><use href="#lu-ruler"/></svg>building<span class="ct">5</span></dt>
       <dd class="refchips">
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/section-recipe.md">section-recipe.md</a></code><span class="d">the per-section checklist and shipped anatomy</span></span>
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/frame-and-gutter.md">frame-and-gutter.md</a></code><span class="d">one container per section, the content budget, <code>cqw</code> escapes</span></span>
-        <span class="ref" id="r-type"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/typography.md">typography.md</a></code><span class="d">the type unit per text element, <code>/lh</code>, <code>em</code> tracking, fonts</span></span>
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/media.md">media.md</a></code><span class="d">images, inline SVG and <code>&lt;video&gt;</code> sized and reserved in fluid units</span></span>
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/tokens-and-theming.md">tokens-and-theming.md</a></code><span class="d">where tokens live beside the settings, and the traps that compile clean</span></span>
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/stacks.md">stacks.md</a></code><span class="d">Tailwind v4, CSS and CSS Modules, SCSS, StyleX</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/tokens.md">tokens.md</a></code><span class="d">naming, one-off drawn numbers, JavaScript, DTCG files</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/layout.md">layout.md</a></code><span class="d">sections, the page container, grids, edge-to-edge strips, container queries</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/fit.md">fit.md</a></code><span class="d">one-screen sections, pinned scenes, svh/lvh/dvh on iOS and Android</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/media.md">media.md</a></code><span class="d">images, SVG and video: reserved space, <code>sizes</code>, sources</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/accessibility.md">accessibility.md</a></code><span class="d">the reader's font size, browser zoom, WCAG 1.4.4 and 1.4.10</span></span>
       </dd>
     </div>
-    <div class="refrow" id="r-migrate">
-      <dt class="reflabel"><svg class="lu" aria-hidden="true"><use href="#lu-split"/></svg>an existing site<span class="ct">1</span></dt>
+    <div class="refrow">
+      <dt class="reflabel"><svg class="lu" aria-hidden="true"><use href="#lu-shield-check"/></svg>holding up<span class="ct">3</span></dt>
       <dd class="refchips">
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/brownfield-migration.md">brownfield-migration.md</a></code><span class="d"><code>fluid migrate</code>, route-by-route conversion, keeping an existing <code>cn</code></span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/fallbacks.md">fallbacks.md</a></code><span class="d">CSS that holds in browsers without a feature, measured</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/performance.md">performance.md</a></code><span class="d">the cost of each mode and pattern, and the rules that keep it low</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/verification.md">verification.md</a></code><span class="d">the CI gates, the browser comparison, the window matrix, a stale stylesheet</span></span>
       </dd>
     </div>
-    <div class="refrow" id="r-ios">
-      <dt class="reflabel"><svg class="lu" aria-hidden="true"><use href="#lu-smartphone"/></svg>survive the browser<span class="ct">2</span></dt>
+    <div class="refrow">
+      <dt class="reflabel"><svg class="lu" aria-hidden="true"><use href="#lu-files"/></svg>reference<span class="ct">2</span></dt>
       <dd class="refchips">
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/ios-safari.md">ios-safari.md</a></code><span class="d"><code>svh</code>/<code>lvh</code>/<code>dvh</code>, safe areas, the iOS 26 toolbar tint, sticky killers</span></span>
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/performance.md">performance.md</a></code><span class="d">the render budget: resize cost, image <code>sizes</code> on a page that grows, fonts</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/contract.md">contract.md</a></code><span class="d">everything fluid-design puts into a project, and the CLI's exit codes</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/SOURCES.md">SOURCES.md</a></code><span class="d">where the numbers and rules come from</span></span>
       </dd>
     </div>
-    <div class="refrow" id="r-verify">
-      <dt class="reflabel"><svg class="lu" aria-hidden="true"><use href="#lu-badge-check"/></svg>prove it<span class="ct">1</span></dt>
+    <div class="refrow">
+      <dt class="reflabel"><svg class="lu" aria-hidden="true"><use href="#lu-file-input"/></svg>moving over<span class="ct">1</span></dt>
       <dd class="refchips">
-        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/verification.md">verification.md</a></code><span class="d">the tiers, the viewport matrix cell by cell, the stale-stylesheet diagnosis</span></span>
+        <span class="ref"><code><a href="https://github.com/gabros20/fluid-design-skill/blob/main/skills/fluid-design/references/migration.md">migration.md</a></code><span class="d">from fluid-design 2 with <code>fluid migrate</code>, or from hand-written px, rem and <code>clamp()</code></span></span>
       </dd>
     </div>
   </dl>
@@ -1228,13 +1038,13 @@ const s = stylex.create({
   <p>Three ways in, one CLI. An agent runs it for you; a developer can run it by hand, with or without Node.</p>
   <div class="chan">
     <div class="card"><div class="top"><h3>an agent<em>Claude Code, Codex, Cursor…</em></h3></div>
-      <div class="use">Install the skill, then ask for what you want. It runs a short preflight and calls <code>node &lt;skill&gt;/bin/fluid</code> itself.</div>
+      <div class="use">Install the skill, then ask for what you want. It calls <code>node &lt;skill&gt;/bin/fluid</code> itself.</div>
       <div class="term">npx skills add gabros20/fluid-design-skill</div></div>
     <div class="card"><div class="top"><h3>a Node project<em>no install</em></h3></div>
-      <div class="use">The same CLI from npm. <code>init</code> detects your stack and framework and asks the design questions.</div>
-      <div class="term">npx fluid-design-cli@2 init</div></div>
+      <div class="use">The same CLI from npm. <code>init</code> detects the framework and styling and asks for the frame.</div>
+      <div class="term">npx fluid-design-cli@3 init</div></div>
     <div class="card"><div class="top"><h3>no Node<em>Rails, Django, Laravel, Hugo…</em></h3></div>
-      <div class="use">A standalone <code>fluid</code> binary for Phoenix, plain HTML and anything else. Windows: <code>install-cli.ps1</code>.</div>
+      <div class="use">A standalone <code>fluid</code> binary. Everything but <code>verify</code> runs without Node. Windows: <code>install-cli.ps1</code>.</div>
       <div class="term">curl -fsSL https://raw.githubusercontent.com/gabros20/fluid-design-skill/main/install-cli.sh | sh
 fluid init</div></div>
   </div>
@@ -1243,13 +1053,12 @@ git clone https://github.com/gabros20/fluid-design-skill && cd fluid-design-skil
 ./install.sh claude   <span class="c"># or: codex | agents | cursor | antigravity | opencode | grok | hermes | all</span>
 
 <span class="c"># then ask</span>
-<span class="p">/fluid-design</span> make this landing page match our Figma frames at every laptop size
-<span class="p">/fluid-design</span> convert this Tailwind site to fluid scaling
-<span class="p">/fluid-design</span> the hero doesn't fit on a 13-inch laptop and the header is huge on 5K</div>
+<span class="p">/fluid-design</span> size this Astro site from our 1680x1050 Figma frame and 390 phone frame
+<span class="p">/fluid-design</span> make the hero exactly one screen on short laptop windows
+<span class="p">/fluid-design</span> find out why our sections collapse on old iPads and fix the fallbacks</div>
   <p style="margin-top:14px">The same install runs on any <a href="https://agentskills.io">Agent&nbsp;Skills</a>
-  host. Codex installs to <code>${CODEX_HOME:-$HOME/.codex}/skills</code>; <code>agents</code>
-  remains a separate cross-agent target. If a project already uses one of the three channels,
-  the skill uses it instead of installing a second.</p>
+  host. Coming from version 2? <code>npx fluid-design-cli@3 migrate</code> prints the new config and
+  every place that used a v2 unit; <code>--write</code> applies it.</p>
   <details class="disc">
     <summary>install targets by host</summary>
     <div>
@@ -1271,12 +1080,11 @@ git clone https://github.com/gabros20/fluid-design-skill && cd fluid-design-skil
     <summary>what's in the repo</summary>
     <div>
       <div class="files hs" tabindex="0" aria-label="repository layout"><span class="hl">skills/fluid-design/</span>       <span class="d">the skill: SKILL.md (router) · references/ · bin/fluid · scripts/ · assets/</span>
-  assets/styles/          <span class="d">reference output per stack at the defaults: tailwind-v4 · css · scss · stylex</span>
-  assets/runtime/         <span class="d">fluid-units.js (fluidPx) · fluid-zoom.js</span>
+  assets/output/          <span class="d">the example config's output per styling: css · scss · tailwind</span>
+  assets/runtime/         <span class="d">fluid-zoom.js, the zoom runtime</span>
 <span class="hl">docs/</span>                      <span class="d">installation · usage (the by-hand guide) · recipes · cli-internals</span>
-<span class="hl">examples/</span>                  <span class="d">pizza-next (Next + Tailwind v4) · pizza-vite-gsap (Vite + SCSS + GSAP)</span>
-<span class="hl">tests/</span>                     <span class="d">engine matrix · SCSS in the browser · Tailwind compile · resize perf</span>
-<span class="hl">site/</span>                      <span class="d">this page; demo/ holds the live frame and a copy of the engine</span>
+<span class="hl">tests/</span>                     <span class="d">unit · Sass and Tailwind compiles · browsers · HTML, Astro, Next fixtures · bench</span>
+<span class="hl">site/</span>                      <span class="d">this page; demo/ holds the live frame and its generated engine</span>
 install.sh · install-cli.sh · install-cli.ps1
 README.md · CHANGELOG.md · LICENSE</div>
       <p>More docs: <a href="https://github.com/gabros20/fluid-design-skill/blob/main/docs/installation.md">docs/installation.md</a> ·
@@ -1288,27 +1096,28 @@ README.md · CHANGELOG.md · LICENSE</div>
 
 <section id="boundary">
   <h2><svg class="lu" aria-hidden="true"><use href="#lu-shield-check"/></svg>What it is, and what it isn't</h2>
-  <p>This skill makes the page the right size. It contains no animation. So far it runs in production
-  on Next.js + Tailwind v4 only; other setups pass the tests but have no live site behind them yet.</p>
+  <p>This skill makes the page the right size. It contains no animation.</p>
   <div class="bound">
     <div class="side yes"><h3><svg class="lu" aria-hidden="true"><use href="#lu-check"/></svg>fluid-design</h3>
       <ul>
-        <li><b>"Match our Figma frame at every laptop size"</b>, "fit one screen"</li>
-        <li><b>"The page floats on 2560"</b>, "the header is huge on 5K"</li>
-        <li><b>"The hero doesn't fit on a 13-inch laptop"</b></li>
-        <li><b>Converting</b> an existing site, or a v1 fluid-design project</li>
-        <li>What the scale has to survive: iOS Safari viewports, media sizing, browser zoom, a stale stylesheet</li>
+        <li><b>"Match our Figma frame on every laptop"</b>, the sizes from a design file or its variables</li>
+        <li><b>"The hero doesn't fit on a short laptop"</b>, a pinned stage that must be one screen</li>
+        <li><b>"Our sections collapse on an old iPad"</b>: fallbacks for newer CSS</li>
+        <li><b>"Text is too big on a 1400 laptop"</b>, "the headline is huge on 2560"</li>
+        <li>What the sizes have to survive: iOS viewports, media sizing, the reader's font size, browser zoom, a stale stylesheet</li>
+        <li><b>Converting</b> a site with hand-written sizes, or a fluid-design 2 project</li>
       </ul></div>
     <div class="side no"><h3><svg class="lu" aria-hidden="true"><use href="#lu-ban"/></svg>not this skill</h3>
       <ul>
-        <li><b>A breakpoint ladder with <code>clamp()</code> type</b> (Utopia-style "make it responsive"): a different model, one pair per property.</li>
-        <li><b>A colour system or a component library.</b> The tokens reference covers only where tokens live next to the settings and the traps that compile clean.</li>
+        <li><b>Animation and scroll motion</b>: reveals, pins, scrubbing, page transitions. That is scroll-animation's job; the two work together.</li>
+        <li><b>A colour system or a component library.</b></li>
+        <li><b>Layout bugs that are not about size</b>: stacking order, a modal behind a header.</li>
       </ul></div>
   </div>
 </section>
 
 <footer>
-  <span><span class="mono">/fluid-design</span> — Viewport-fluid layouts that scale as one drawing</span>
+  <span><span class="mono">/fluid-design</span> — Size a website from its design frame</span>
   <span><a href="https://github.com/gabros20/fluid-design-skill">github.com/gabros20/fluid-design-skill</a> · <a href="/llms.txt">llms.txt</a> · MIT</span>
 </footer>
 </div>
@@ -1349,7 +1158,7 @@ README.md · CHANGELOG.md · LICENSE</div>
     var paused = false; // the reader's choice; a theme swap keeps it
     v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
     v.setAttribute("playsinline", "");
-    v.setAttribute("aria-label", "Animated explainer, about eighty seconds, in ten scenes: a design drawn on a 1440 by 900 frame breaks on other windows; every drawn number becomes number times one unit, 1px at the design frame; your design frame sets the base, its size copied into :root as base width and height, 1440 by 900 only by default; the unit follows whichever window axis is tighter, so a 900-tall section always fits; four bands, phone, tablet, landscape and desktop, each scale their own design, tablet and landscape full width; display and copy type shrink more gently than the layout; the ui unit keeps the header usable on a short window and limits stop part of a page from scaling; fluid init sets a project up; using the utilities in a page; and the proof: the engine checked against a model in three browsers.");
+    v.setAttribute("aria-label", "Animated explainer, about seventy seconds, in eight scenes: a page drawn on a 1680 by 1050 desktop frame and a 390 phone frame, the frame sizes going into fluid.config.json; sizes entered as drawn with fluid add, becoming tokens such as --text-hero; one page on every laptop, layout at 85 and 76 percent while headings and body text keep more; past the frame, sizes hold at 2560; a hero with data-fluid-fit is exactly one screen on a 1440 by 760 window; old browsers get the layer before, so nothing collapses; one set of tokens in HTML, Astro and Next.js with CSS, Sass, CSS Modules and Tailwind 4; and setting up once with fluid init.");
     v.addEventListener("loadeddata", function () { document.body.classList.add("has-vid"); });
     v.addEventListener("error", function () { document.body.classList.remove("has-vid"); wrap.remove(); }, true);
     function apply(t) {
@@ -1385,35 +1194,46 @@ README.md · CHANGELOG.md · LICENSE</div>
 
   // ── the live frame ──
   (function () {
-    // what `fluid explain <W>x<H>` prints for each preset (assets/fluid.config.json, defaults)
-    // fluid explain at the defaults; CLI_OFF adds --set --fluid-desktop-fit-height=0
-    var CLI_OFF = {
-      "1280x800":  ["desktop", 0.8889, 0.9311, 0.9633, 0.8889, 1680.0, 71.1, 64.0],
-      "1440x900":  ["desktop", 1, 1, 1, 1, 1680.0, 80.0, 72.0],
-      "1440x700":  ["desktop", 1, 1, 1, 1, 1680.0, 80.0, 72.0],
-      "1920x1080": ["desktop", 1.3333, 1.3333, 1.3333, 1.3333, 2240.0, 106.7, 96.0],
-      "2560x1440": ["desktop", 1.7778, 1.7778, 1.7778, 1.7778, 2986.7, 142.2, 128.0],
-      "390x844":   ["phone", 1, 1, 1, 1, 560.0, 24.0, 58.0],
-      "844x390":   ["landscape", 1.0821, 1.0821, 1.0821, 1.0821, 1108.0, 34.6, 60.0]
+    // `fluid explain <W>x<H> --config site/demo/fluid.config.json --json` for each preset:
+    // [band, k, text-display, text-body, space-section, fluid-gutter]; FIT adds --fit (the hero rows)
+    var CLI = {
+      "1280x800":  ["desktop", 0.7619, 68.2, 16.6, 106.7, 61.0],
+      "1420x888":  ["desktop", 0.8452, 72.3, 17.1, 118.3, 67.6],
+      "1440x760":  ["desktop", 0.8571, 72.9, 17.2, 120.0, 68.6],
+      "1680x1050": ["desktop", 1, 80.0, 18.0, 140.0, 80.0],
+      "1920x1080": ["desktop", 1, 80.0, 18.0, 140.0, 80.0],
+      "2560x1440": ["desktop", 1, 80.0, 18.0, 140.0, 80.0],
+      "390x844":   ["phone", 1, 40.0, 15.0, 56.0, 20.0],
+      "820x1180":  ["phone", 1.3, 52.0, 19.5, 72.8, 26.0]
     };
-    var CLI_ON = {
-      "1280x800":  ["desktop", 0.8889, 0.9311, 0.9633, 0.8889, 1680.0, 71.1, 64.0],
-      "1440x900":  ["desktop", 1, 1, 1, 1, 1680.0, 80.0, 72.0],
-      "1440x700":  ["desktop", 0.7778, 0.8622, 0.9267, 1, 1680.0, 62.2, 66.7],
-      "1920x1080": ["desktop", 1.2, 1.2, 1.2, 1.2, 2016.0, 96.0, 86.4],
-      "2560x1440": ["desktop", 1.6, 1.6, 1.6, 1.6, 2688.0, 128.0, 115.2],
-      "390x844":   ["phone", 1, 1, 1, 1, 560.0, 24.0, 58.0],
-      "844x390":   ["landscape", 1.0821, 1.0821, 1.0821, 1.0821, 1108.0, 34.6, 60.0]
+    var FIT = {
+      "1280x800":  [0.7619, 68.2],
+      "1420x888":  [0.8452, 72.3],
+      "1440x760":  [0.7238, 66.3],
+      "1680x1050": [1, 80.0],
+      "1920x1080": [1, 80.0],
+      "2560x1440": [1, 80.0],
+      "390x844":   [1, 40.0],
+      "820x1180":  [1.3, 52.0]
     };
-    var KEYS = ["fluid", "display", "copy", "ui", "cw", "pad", "hh"];
+    // which explain value each readout row compares with; [digits, tolerance]
+    var ROWS = {
+      k:           [function (c, f) { return c[1]; }, 4, 2e-4],
+      kHero:       [function (c, f) { return fitOn ? f[0] : c[1]; }, 4, 2e-4],
+      display:     [function (c, f) { return c[2]; }, 1, 0.15],
+      displayHero: [function (c, f) { return fitOn ? f[1] : c[2]; }, 1, 0.15],
+      body:        [function (c, f) { return c[3]; }, 1, 0.15],
+      section:     [function (c, f) { return c[4]; }, 1, 0.15],
+      gutter:      [function (c, f) { return c[5]; }, 1, 0.15]
+    };
     var fitOn = true;
-    function cli(k) { return (fitOn ? CLI_ON : CLI_OFF)[k]; }
     var frame = document.getElementById("frame"), fbox = document.getElementById("fbox"), stage = document.getElementById("stage");
     var rw = document.getElementById("rw"), rh = document.getElementById("rh"), ow = document.getElementById("ow"), oh = document.getElementById("oh");
     var grip = document.getElementById("grip"), scl = document.getElementById("scl");
     var presets = document.querySelectorAll("#presets button");
-    var W = 1440, H = 900, scale = 1;
+    var W = 1680, H = 1050, scale = 1;
     var $ = function (id) { return document.getElementById(id); };
+    var post = function (msg) { try { frame.contentWindow.postMessage(msg, location.origin === "null" ? "*" : location.origin); } catch (e) {} };
 
     function fit() {
       var cs = getComputedStyle(stage);
@@ -1425,18 +1245,12 @@ README.md · CHANGELOG.md · LICENSE</div>
       fbox.style.width = (W * scale) + "px"; fbox.style.height = (H * scale) + "px";
       scl.textContent = W + "×" + H + " shown at " + Math.round(scale * 100) + "%";
     }
-    // round half-up with a hair of epsilon: the ×1000 probe serialises 844/780 as 1082.05, and
-    // 1.08205 in binary sits just under the half, where the CLI's exact value (1.082051) does not
-    function fmtU(v) { return v == null ? "—" : (Math.round(v * 1e4 + 1e-6) / 1e4).toFixed(4); }
-    function fmtPx(v) { return v == null ? "—" : v.toFixed(1); }
+    function fmt(v, d) { return v == null || isNaN(v) ? "—" : v.toFixed(d); }
     function paintCli() {
-      var c = cli(W + "x" + H);
-      for (var i = 0; i < KEYS.length; i++) {
-        var el = $("c-" + KEYS[i]);
-        el.textContent = c ? (i < 4 ? fmtU(c[i + 1]) : fmtPx(c[i + 1])) : "—";
-      }
+      var key = W + "x" + H, c = CLI[key], f = FIT[key];
+      for (var k in ROWS) $("c-" + k).textContent = c ? fmt(ROWS[k][0](c, f), ROWS[k][1]) : "—";
     }
-    function set(w, h, from) {
+    function set(w, h) {
       W = Math.round(Math.max(320, Math.min(2560, w)));
       H = Math.round(Math.max(320, Math.min(1600, h)));
       rw.value = W; rh.value = H; ow.textContent = W; oh.textContent = H;
@@ -1473,76 +1287,42 @@ README.md · CHANGELOG.md · LICENSE</div>
     });
     addEventListener("resize", fit);
 
-    var NOTES = {
-      desktop: function (r) {
-        var wa = r.w / 1440, ha = r.h / 900;
-        if (Math.abs(r.fluid - 1) < 1e-4 && r.w === 1440 && r.h === 900) return "At the design frame every unit is exactly 1: one drawn px is one CSS px.";
-        if (r.fluid <= 0.5801) return "Held at the 0.58 floor (--fluid-desktop-scale-min).";
-        if (!fitOn) return "Height is off: the unit follows the width only (" + wa.toFixed(4) + "). The 900-tall hero is " + Math.round(900 * r.fluid) + "px in a " + r.h + "px window" + (900 * r.fluid > r.h + 0.5 ? ", so it scrolls." : ".");
-        return (ha < wa ? "Height is tighter: the 900-tall hero is exactly " + r.h + "px, one screen." : wa < ha ? "Width is tighter: the hero is " + Math.round(900 * r.fluid) + "px, shorter than the " + r.h + "px window." : "Both axes agree: the hero fills the window exactly.") +
-          (r.ui > r.fluid + 1e-4 ? " --fluid-ui stays at " + r.ui.toFixed(2) + ": the nav does not shrink for a short window." : "");
-      },
-      phone: function () { return "The phone design: the unit follows the width against the 390 frame (0.82 to 1.1)."; },
-      tablet: function () { return "600 and wider: the phone design scaled up (1.1 to 1.3), full width with a 32 gutter."; },
-      landscape: function () { return "A phone on its side, 500 tall or less: the phone design against a 780 base width, full width with a 32 gutter (never less than the notch inset)."; }
-    };
+    function note(r) {
+      if (r.band === "phone") return "The phone design: each size moves around its drawn value with the width against the 390 frame, from 82% to 130%.";
+      if (r.w === 1680 && r.h === 1050) return "At the frame every token is its drawn size: one drawn px is one CSS px.";
+      var drawnH = 1050 * r.k;
+      if (drawnH > r.h + 0.5) {
+        if (!r.fit) return "The arm is off: the hero is drawn at the page's scale, " + Math.round(r.heroH) + "px in a " + r.h + "px window, so it runs below the fold.";
+        return "The frame's height scales to " + Math.round(drawnH) + "px here, more than the window: inside the hero one drawn px is " + r.kHero.toFixed(4) + "px, so the hero is one screen (" + Math.round(r.heroH) + "px).";
+      }
+      if (r.w >= 1680) return "Past the frame the sizes hold (growUntil: \"frame\") and the page centres in --fluid-page-max.";
+      return "Width drives: one drawn px is " + r.k.toFixed(4) + "px. The window is tall enough, so the hero uses the page's scale.";
+    }
     addEventListener("message", function (e) {
       if (e.source !== frame.contentWindow || !e.data || e.data.type !== "fluid-readout") return;
-      var r = e.data;
+      var r = e.data, key = r.w + "x" + r.h, c = CLI[key], f = FIT[key];
       $("r-band").textContent = r.band;
-      $("v-fluid").textContent = fmtU(r.fluid); $("v-display").textContent = fmtU(r.display);
-      $("v-copy").textContent = fmtU(r.copy); $("v-ui").textContent = fmtU(r.ui);
-      $("v-cw").textContent = fmtPx(r.cw); $("v-pad").textContent = fmtPx(r.pad); $("v-hh").textContent = fmtPx(r.hh);
-      var c = cli(r.w + "x" + r.h);
-      // match within the engine's own precision (the ×1000 form): 2e-4 on a unit, 0.15px on a length
-      for (var i = 0; i < KEYS.length; i++) {
-        var v = r[KEYS[i]], ok = !!c && v != null && Math.abs(v - c[i + 1]) <= (i < 4 ? 2e-4 : 0.15);
-        $("c-" + KEYS[i]).classList.toggle("m", ok);
+      for (var k in ROWS) {
+        $("v-" + k).textContent = fmt(r[k], ROWS[k][1]);
+        var ok = !!c && r[k] != null && Math.abs(r[k] - ROWS[k][0](c, f)) <= ROWS[k][2] + Math.pow(10, -ROWS[k][1]) / 2;
+        $("c-" + k).classList.toggle("m", ok);
       }
-      $("r-note").textContent = (NOTES[r.band] || NOTES.phone)(r);
+      $("v-heroH").textContent = fmt(r.heroH, 1);
+      $("r-note").textContent = note(r);
     });
     frame.addEventListener("load", function () {
-      try { frame.contentWindow.postMessage({ type: "theme", theme: theme() }, location.origin === "null" ? "*" : location.origin); } catch (e) {}
+      post({ type: "theme", theme: theme() });
+      if (!fitOn) post({ type: "fit", on: false });
     });
-    onTheme(function (t) {
-      try { frame.contentWindow.postMessage({ type: "theme", theme: t }, location.origin === "null" ? "*" : location.origin); } catch (e) {}
-    });
+    onTheme(function (t) { post({ type: "theme", theme: t }); });
     var fitBox = $("fit");
     fitBox.addEventListener("change", function () {
-      fitOn = fitBox.checked; $("fitv").textContent = fitOn ? "1" : "0";
+      fitOn = fitBox.checked;
       paintCli();
-      try { frame.contentWindow.postMessage({ type: "fit-height", on: fitOn }, location.origin === "null" ? "*" : location.origin); } catch (e) {}
+      post({ type: "fit", on: fitOn });
     });
-    frame.addEventListener("load", function () { if (!fitOn) fitBox.dispatchEvent(new Event("change")); });
     frame.src = "demo/?theme=" + theme();
-    set(1440, 900);
-  })();
-
-  // ── the damping chart's slider: the engine's formula at the desktop defaults ──
-  (function () {
-    var K = 1024 / 1440;
-    function role(u, d) { return Math.max(u, d * Math.max(u, K) + (1 - d)); }
-    var X = function (u) { return 56 + (u - 0.55) / 0.75 * 560; }, Y = function (v) { return 280 - (v - 0.55) / 0.75 * 260; };
-    var us = document.getElementById("us"), res = document.getElementById("ures"), g = document.getElementById("dmp-cur");
-    var line = g.querySelector("line"), dots = g.querySelectorAll("circle");
-    function paint() {
-      var u = +us.value, d = role(u, 0.62), c = role(u, 0.33), x = X(u).toFixed(1);
-      line.setAttribute("x1", x); line.setAttribute("x2", x);
-      [u, d, c].forEach(function (v, i) { dots[i].setAttribute("cx", x); dots[i].setAttribute("cy", Y(v).toFixed(1)); });
-      var h = Math.round(u * 900);
-      var where = u <= 1 ? "(1440×" + h + " when height binds)" : "(a " + Math.round(u * 1440) + "×" + h + " window)";
-      res.innerHTML = "--fluid <b>" + u.toFixed(4) + "</b> " + where + " → a drawn 64 heading renders <span class=\"a\">" + (64 * d).toFixed(1) +
-        "px</span> on display, 18 copy renders <span class=\"g\">" + (18 * c).toFixed(1) + "px</span>, a 120 padding is <b>" + (120 * u).toFixed(1) + "px</b>" +
-        (u < K ? " · below 0.711: type holds its size, the layout keeps fitting" : "");
-    }
-    us.addEventListener("input", paint);
-    us.addEventListener("keydown", function (e) {
-      var d = { ArrowRight: 0.01, ArrowUp: 0.01, ArrowLeft: -0.01, ArrowDown: -0.01, PageUp: 0.05, PageDown: -0.05 }[e.key];
-      if (e.key === "Home") d = -1; if (e.key === "End") d = 1;
-      if (d === undefined) return;
-      e.preventDefault(); us.value = Math.max(0.58, Math.min(1.3, +us.value + d)).toFixed(4); paint();
-    });
-    paint();
+    set(1680, 1050);
   })();
 
   // ── stacked-table labels: each cell carries its column header (colspans join theirs) ──
@@ -1563,7 +1343,7 @@ README.md · CHANGELOG.md · LICENSE</div>
     }
   });
 
-  // ── stack tabs (WAI-ARIA tabs: arrow keys move, Home/End jump) ──
+  // ── styling tabs (WAI-ARIA tabs: arrow keys move, Home/End jump) ──
   (function () {
     var tabs = Array.prototype.slice.call(document.querySelectorAll("#tabs [role=tab]"));
     function select(t, focus) {
