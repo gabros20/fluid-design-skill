@@ -161,5 +161,22 @@
       "references/stack-next.md",
       "references/migration.md"
     ]
+  },
+  {
+    "id": "own-token-script",
+    "prompt": "Our Astro starter generates styles/tokens.css from tokens/*.tokens.json with its own scripts/tokens.ts; fluid sizes are written as $extensions.fluid min/max between 360 and 1440. Move the sizes onto fluid-design without changing how the site looks, and keep colours and motion in our script.",
+    "expected_references": [
+      "references/start.md",
+      "references/tokens.md",
+      "references/migration.md",
+      "references/modes.md",
+      "references/stack-astro.md",
+      "references/fallbacks.md"
+    ],
+    "forbidden_references": [
+      "references/stack-next.md",
+      "references/fit.md",
+      "references/media.md"
+    ]
   }
 ]

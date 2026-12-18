@@ -101,6 +101,9 @@ test('check and audit report source problems with exit codes', () => {
   assert.match(r.out, /unguarded-unit/)
   const a = JSON.parse(fluid(['audit', '--json'], dir).out)
   assert.deepEqual(a.map((f) => f.rule).sort(), ['raw-font-size', 'unguarded-unit'])
+  mkdirSync(join(dir, 'tests/bench/vendor'), { recursive: true })
+  writeFileSync(join(dir, 'tests/bench/vendor/old.css'), ':root { --h: 100svh; }\n')
+  assert.equal(JSON.parse(fluid(['audit', '--json'], dir).out).length, 2) // vendored copies are skipped
 })
 
 test('a v2 config is refused, and migrate converts it', () => {
@@ -146,4 +149,37 @@ test('init adds a "fluid" script to package.json, and never replaces one', () =>
   assert.equal(JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).scripts.fluid, 'npx fluid-design-cli@3')
   const own = init([], { name: 'x', scripts: { fluid: 'node tools/fluid.js' } })
   assert.equal(JSON.parse(readFileSync(join(own, 'package.json'), 'utf8')).scripts.fluid, 'node tools/fluid.js')
+})
+
+test('the starter\'s token files: init finds them, check notes the min/max shape, migrate rewrites it, add writes there', () => {
+  const tokens = JSON.stringify({ step: { $type: 'dimension', 3: { $value: { value: 3, unit: 'rem' }, $extensions: { fluid: { min: { value: 3.25, unit: 'rem' }, max: { value: 8.25, unit: 'rem' } } } } } }, null, 2)
+  const dir = tmp('fluid-cli')
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'x' }))
+  mkdirSync(join(dir, 'tokens'))
+  writeFileSync(join(dir, 'tokens/sizes.tokens.json'), tokens)
+  writeFileSync(join(dir, 'tokens/colors.tokens.json'), JSON.stringify({ color: { $type: 'color', ink: { $value: '#000' } } }))
+  const r = fluid(['init', '--yes', '--mode', 'range', '--frame', '1440x900', '--phone', '360'], dir)
+  assert.equal(r.code, 0, r.err + r.out)
+  assert.deepEqual(config(dir).source, ['tokens/sizes.tokens.json'])
+  assert.deepEqual(config(dir).tokens, {})
+  const cssBefore = readFileSync(join(dir, 'fluid/fluid.css'), 'utf8')
+  assert.match(cssBefore, /--step-3: clamp\(3\.25rem, 1\.5833rem \+ 7\.4074vw, 8\.25rem\)/)
+  assert.match(fluid(['check'], dir).out, /1 token in the min\/max shape/)
+  assert.match(fluid(['migrate'], dir).out, /Nothing written/)
+  assert.equal(fluid(['migrate', '--write'], dir).code, 0)
+  assert.equal(readFileSync(join(dir, 'fluid/fluid.css'), 'utf8'), cssBefore, 'the CSS does not change')
+  const after = JSON.parse(readFileSync(join(dir, 'tokens/sizes.tokens.json'), 'utf8'))
+  assert.deepEqual(after.step['3'].$extensions.fluid, { phone: { value: 3.25, unit: 'rem' } })
+  assert.deepEqual(after.step['3'].$value, { value: 8.25, unit: 'rem' })
+  assert.doesNotMatch(fluid(['check'], dir).out, /min\/max shape/)
+  const a = fluid(['add', 'step-4', '160/64', '--role', 'display'], dir)
+  assert.equal(a.code, 0, a.err + a.out)
+  assert.match(a.out, /→ tokens\/sizes\.tokens\.json/)
+  assert.deepEqual(config(dir).tokens, {}, 'the config keeps no sizes')
+  assert.match(readFileSync(join(dir, 'fluid/fluid.css'), 'utf8'), /--step-4:/)
+  // a width written into a token must be the config's
+  const t = JSON.parse(readFileSync(join(dir, 'tokens/sizes.tokens.json'), 'utf8'))
+  t.step['3'].$extensions.fluid.maxVw = 1680
+  writeFileSync(join(dir, 'tokens/sizes.tokens.json'), JSON.stringify(t))
+  assert.match(fluid(['check'], dir).err, /maxVw 1680 but frame\.width is 1440/)
 })

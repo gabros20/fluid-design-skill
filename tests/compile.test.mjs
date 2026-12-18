@@ -1,9 +1,11 @@
-// compile.test.mjs — the generated Sass and Tailwind files through the real compilers.
+// compile.test.mjs — the generated Sass, Tailwind and JS files through the real compilers.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { createRequire } from 'node:module'
 import { project, TOKENS } from './helpers.mjs'
 
 // `@use 'fluid'` is the output folder: Sass loads its _index.scss. (Vite and Turbopack resolve
@@ -55,4 +57,23 @@ test('CSS Modules: a module reads the global tokens as is', () => {
   const readme = readFileSync(join(dir, 'fluid/README.md'), 'utf8')
   assert.match(readme, /\*\.module\.css/)
   assert.match(readme, /never from a module/)
+})
+
+// Astro's strict tsconfig, a Next app or any project with `checkJs` type-checks the generated JS as
+// it sits in the source tree, not only through fluid.d.ts. It must pass strict mode as written.
+test('TypeScript: the generated JS passes checkJs under strict, and fluid.d.ts types a caller', () => {
+  const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc')
+  const { dir } = project({ tokens: TOKENS, zoom: true, output: { styling: 'css', framework: 'astro' } }, {
+    'use.ts': `import { px, k, TOKENS, DESKTOP_QUERY } from './fluid/fluid.js'
+const a: number = px('text-display') + k(12, document.body)
+const b: readonly string[] = TOKENS
+// @ts-expect-error an unknown token is a type error
+px('text-dispaly')
+export { a, b, DESKTOP_QUERY }
+`,
+    'tsconfig.json': JSON.stringify({ compilerOptions: { strict: true, allowJs: true, checkJs: true, noEmit: true, target: 'es2022', module: 'esnext', moduleResolution: 'bundler', lib: ['es2022', 'dom'], skipLibCheck: false }, include: ['fluid/*.js', 'use.ts'] }),
+  })
+  const r = spawnSync(process.execPath, [tsc, '-p', join(dir, 'tsconfig.json')], { encoding: 'utf8' })
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.ok(readdirSync(join(dir, 'fluid')).includes('zoom.js'), 'the zoom runtime was checked too')
 })

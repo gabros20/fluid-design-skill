@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { normaliseConfig, ConfigError, jsonSchema, STARTER_TOKENS } from '../../skills/fluid-design/scripts/lib/spec.mjs'
 import { resolve, css, tokenExpr, isType } from '../../skills/fluid-design/scripts/lib/model.mjs'
 import { buildOutput, zoomInline } from '../../skills/fluid-design/scripts/lib/emit/output.mjs'
-import { readDtcg } from '../../skills/fluid-design/scripts/lib/project.mjs'
+import { readDtcg, writeDtcgToken, canonicaliseDtcg, patchDtcgText } from '../../skills/fluid-design/scripts/lib/project.mjs'
 import { auditText } from '../../skills/fluid-design/scripts/lib/audit.mjs'
 import { migrateConfig, rewriteUnits, isOld } from '../../skills/fluid-design/scripts/lib/migrate.mjs'
 import { TOKENS } from '../helpers.mjs'
@@ -92,6 +92,10 @@ test('range and static modes', () => {
   near(resolve(s, s.tokens, { w: 1100, h: 900 }).values['text-display'], 96)
   near(resolve(s, s.tokens, { w: 1000, h: 900 }).values['text-display'], 44)
   assert.doesNotMatch(buildOutput(s, s.tokens)['fluid.css'], /\d+vw/)
+  // range: one clamp() serves every width, so the fluid block writes each token once
+  const fluid = buildOutput(r, r.tokens)['fluid.css'].split('/* 2.')[1].split('/* 3.')[0]
+  assert.equal(fluid.match(/--text-display:/g).length, 1)
+  assert.match(fluid, /@media \(min-width: \d+px\) \{\s*:root \{[^}]*--fluid-k:/)
 })
 
 test('a reader font size moves the rem part only', () => {
@@ -165,6 +169,8 @@ test('audit rules fire on what they describe and stay quiet otherwise', () => {
   const rules = (css) => auditText(css, 'a.css').map((f) => f.rule)
   assert.deepEqual(rules(':root { --h: 100svh; }'), ['unguarded-unit'])
   assert.deepEqual(rules('@supports (height: 1svh) { :root { --h: 100svh; } }'), [])
+  assert.deepEqual(rules('@supports (animation-timeline: view()) { .a { --w: calc(100cqi - 2rem); --h: 100lvh; } }'), [])
+  assert.deepEqual(rules('@supports (display: grid) { .a { --h: 100lvh; } }'), ['unguarded-unit'])
   assert.deepEqual(rules(':root { --s: clamp(1rem, 2vw, 2rem); }'), ['unguarded-function'])
   assert.deepEqual(rules('.a { min-height: 100svh; }'), ['no-fallback'])
   assert.deepEqual(rules('.a { min-height: 100vh; min-height: 100svh; }'), [])
@@ -204,4 +210,61 @@ test('migration keeps the frame, damping and limits, and maps the units', () => 
 test('the starter tokens are valid and css() prints clamp()', () => {
   const c = normaliseConfig({ version: 3, tokens: STARTER_TOKENS })
   assert.match(css(tokenExpr(c, c.tokens['text-body'], 'phone')), /^clamp\(/)
+})
+
+test('DTCG: a min/max token is read as phone = min, desktop = max, and its shape is reported', () => {
+  const info = { legacy: [], widths: [] }
+  const doc = { step: { $type: 'dimension', 3: { $value: { value: 3, unit: 'rem' }, $extensions: { fluid: { min: { value: 3.25, unit: 'rem' }, max: { value: 8.25, unit: 'rem' }, maxVw: 1440 } } } } }
+  assert.deepEqual(readDtcg(doc, 16, 't', info), { 'step-3': { role: 'copy', desktop: 132, phone: 52 } })
+  assert.deepEqual(info.legacy, ['step-3'])
+  assert.equal(info.widths[0].maxVw, 1440)
+  assert.throws(() => readDtcg({ a: { $type: 'dimension', $value: '1rem', $extensions: { fluid: { phone: '1rem', min: '1rem', max: '2rem' } } } }, 16), /both phone and min\/max/)
+  assert.throws(() => readDtcg({ a: { $type: 'dimension', $value: '1rem', $extensions: { fluid: { min: '1rem' } } } }, 16), /only one of min and max/)
+})
+
+// The starter's own file, abridged: hand-aligned, one-line and multi-line tokens, "-1" before "0".
+const STARTER = `{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "space": {
+    "$type": "dimension",
+    "4": { "$value": { "value": 1, "unit": "rem" } },
+    "section": {
+      "$value": { "value": 4, "unit": "rem" },
+      "$extensions": { "fluid": { "min": { "value": 3, "unit": "rem" }, "max": { "value": 8, "unit": "rem" } } }
+    }
+  },
+  "step": {
+    "$type": "dimension",
+    "-1": { "$value": { "value": 0.875, "unit": "rem" } },
+    "3": { "$value": { "value": 3, "unit": "rem" }, "$extensions": { "fluid": { "min": { "value": 3.25, "unit": "rem" }, "max": { "value": 8.25, "unit": "rem" } } } }
+  },
+  "radius": { "$type": "dimension", "sm": { "$value": { "value": 2, "unit": "px" } } }
+}
+`
+
+test('DTCG editing: only the edited tokens change, in the file\'s own layout and units', () => {
+  const doc = JSON.parse(STARTER)
+  const { names, edits } = canonicaliseDtcg(doc, 16, 'p')
+  assert.deepEqual(names, ['space-section', 'step-3'])
+  const out = patchDtcgText(STARTER, edits)
+  const lines = out.split('\n')
+  assert.equal(lines.length, STARTER.split('\n').length)
+  // multi-line stays multi-line, one-line stays one-line, untouched lines are identical
+  assert.equal(lines[6], '      "$value": { "value": 8, "unit": "rem" },')
+  assert.equal(lines[7], '      "$extensions": { "fluid": { "phone": { "value": 3, "unit": "rem" } } }')
+  assert.equal(lines[13], '    "3": { "$value": { "value": 8.25, "unit": "rem" }, "$extensions": { "fluid": { "phone": { "value": 3.25, "unit": "rem" } } } }')
+  for (const i of [0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 14, 15, 16]) assert.equal(lines[i], STARTER.split('\n')[i])
+  assert.deepEqual(readDtcg(JSON.parse(out), 16), readDtcg(JSON.parse(STARTER), 16))
+
+  // add: into the matching group, after its last entry, in rem like its siblings; role only when not the default
+  const d2 = JSON.parse(out)
+  const e1 = writeDtcgToken(d2, 'step-4', { role: 'display', desktop: 160, phone: 64 }, 16, 'copy')
+  const e2 = writeDtcgToken(d2, 'space-hero', { role: 'space', desktop: 200, phone: 80 }, 16, 'space')
+  const e3 = writeDtcgToken(d2, 'text-hero', { role: 'display', desktop: 120, phone: 48 }, 16, 'copy')
+  const out2 = patchDtcgText(out, [e1, e2, e3])
+  assert.match(out2, /\n {4}"4": \{ "\$value": \{ "value": 10, "unit": "rem" \}, "\$extensions": \{ "fluid": \{ "phone": \{ "value": 4, "unit": "rem" \}, "role": "display" \} \} \}\n {2}\}/)
+  assert.match(out2, /\n {4}"hero": \{\n {6}"\$value": \{ "value": 12\.5, "unit": "rem" \},\n {6}"\$extensions": \{ "fluid": \{ "phone": \{ "value": 5, "unit": "rem" \} \} \}\n {4}\}/)
+  assert.match(out2, /"text-hero": \{ "\$type": "dimension", "\$value": \{ "value": 7\.5, "unit": "rem" \}/)
+  assert.ok(out2.indexOf('"-1"') < out2.indexOf('"3"'), 'key order kept')
+  assert.deepEqual(Object.keys(readDtcg(JSON.parse(out2), 16)).sort(), ['space-hero', 'space-section', 'step-3', 'step-4', 'text-hero'])
 })
