@@ -1,7 +1,7 @@
 {
   "name": "fluid-design-skill",
-  "version": "2.1.1",
-  "description": "Build or convert a website onto a viewport-fluid design scale: one measured unit from both viewport axes, so the desktop composition stays a proportional copy of the design frame at every size and each device band scales its own design. Generates Tailwind v4, CSS, SCSS or StyleX output with the fluid CLI and verifies it across a viewport matrix.",
+  "version": "3.0.0",
+  "description": "Size a website from its design file: frame, phone and tablet sizes become tokens that render the site as a proportional copy of the Figma frame, with one-screen heroes and pinned scenes that fit any window height, and CSS fallbacks that hold in old browsers. For plain HTML, Astro and Next.js in CSS, Sass, CSS Modules or Tailwind 4, with a CLI that checks and verifies in real browsers.",
   "author": {
     "name": "gabros20",
     "url": "https://github.com/gabros20"
@@ -14,27 +14,30 @@
     "fluid-design",
     "fluid-typography",
     "responsive",
+    "design-tokens",
+    "figma",
     "viewport-units",
-    "design-system",
+    "css-fallbacks",
     "tailwindcss",
-    "css",
-    "scss",
-    "stylex",
+    "sass",
+    "css-modules",
+    "astro",
+    "nextjs",
     "ios-safari",
     "browser-zoom"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Fluid Design",
-    "shortDescription": "Viewport-fluid layouts that scale as one drawing",
-    "longDescription": "Turn a fixed design (a desktop artboard and a phone artboard) into a site whose layout, type, spacing and element sizes scale from both viewport axes off one measured unit: exactly one screen tall when height binds, pixel-exact at the reference, correct on a 5K display, with phone, tablet and landscape bands scaling their own design. The bundled fluid CLI generates the engine for Tailwind v4, CSS, SCSS or StyleX from a small fluid.config.json; every tuning number is a live CSS variable. Covers section conversion, tokens, media sizing, iOS Safari viewport and render bugs, browser zoom (WCAG 1.4.4) and a real-browser viewport-matrix verifier. It contains no animation.",
+    "shortDescription": "Size a site from its Figma frame, with safe fallbacks",
+    "longDescription": "Turn a fixed design (a desktop frame, a phone frame, optionally a tablet frame) into size tokens that render the site as a proportional copy of the drawing: exact at the frame width, held above it (or growing to a set width), with type that shrinks less than layout on small laptops. A data-fluid-fit section (a hero, a pinned scroll scene) also fits the window height, so it stays one screen on a short window. The generated fluid.css is layered with @supports guards, so a browser without a feature falls back to the drawn sizes instead of collapsing. The bundled fluid CLI generates the output for plain HTML, Astro or Next.js in CSS, Sass, CSS Modules or Tailwind 4, audits source CSS for fallback, viewport-unit and sticky-pin bugs, and verifies fidelity, the height arm, reader font size and the fallbacks in Chromium, Firefox and WebKit. It contains no animation and works with the scroll-animation pack.",
     "developerName": "gabros20",
     "category": "Productivity",
     "capabilities": [],
     "defaultPrompt": [
-      "Use $fluid-design to make this landing page match our 1440x900 Figma frame at every laptop size.",
-      "Use $fluid-design to convert this Tailwind site's sections to fluid scaling, one section at a time.",
-      "Use $fluid-design to find out why the hero loses its height right after a CSS edit and a dev-server restart."
+      "Use $fluid-design to size this site from our 1680x1050 Figma frame and 390 phone frame, with a hero that fits one screen.",
+      "Use $fluid-design to move this Next.js and Tailwind site's hand-written sizes onto tokens, one route at a time.",
+      "Use $fluid-design to find out why this section collapses in Safari 15 and make the CSS fall back safely."
     ],
     "brandColor": "#796100"
   }
