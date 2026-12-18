@@ -85,7 +85,19 @@ export function fluidCss(c, tokens) {
       `--fluid-k: ${kCss(c, band, opts)};`,
       ...(band === 'desktop' ? [`--fluid-screen: ${css(screenExpr(c), z)};`] : []),
     ]
-    const inner = [block(':root', fluidLines('phone')), ...bands.slice(1).map((b) => media(b.from, block(':root', fluidLines(b.name))))]
+    // A wider band writes only what changes: in range mode most tokens are one clamp() for every width.
+    // Safe in the cascade because this whole block follows the static one.
+    const seen = new Map()
+    const changed = (lines) => lines.filter((l) => {
+      const [prop, value] = [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1)]
+      if (seen.get(prop) === value) return false
+      seen.set(prop, value)
+      return true
+    })
+    const inner = [block(':root', changed(fluidLines('phone'))), ...bands.slice(1).flatMap((b) => {
+      const lines = changed(fluidLines(b.name))
+      return lines.length ? [media(b.from, block(':root', lines))] : []
+    })]
     out.push(`/* 2. Fluid sizes (${c.mode} mode), where min()/max() and vw work. */`)
     out.push(`@supports (width: min(1px, 1vw)) {\n${inner.join('\n').replace(/^/gm, '  ')}\n}`)
   }

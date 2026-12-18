@@ -88,6 +88,10 @@ const FONT_LITERAL = /^\s*-?\d*\.?\d+(px|rem)\s*(!important)?\s*$/
 const WRAPPERS = /^(main|#__next|#root|#app|#___gatsby|\.app|\.page|\.wrapper|\.site|\.layout)$/
 
 const guardedBy = (d, test) => d.atRules.some((a) => a.name === 'supports' && test.test(a.params))
+/** Features every browser shipped after the small, large and dynamic viewport units and container
+ * units (Chrome 108, Safari 16, Firefox 110): a block behind one of them can use those units freely.
+ * Scroll-driven animations: Chrome 115, Safari 26. Anchor positioning: Chrome 125, Safari 26. */
+const LATER_FEATURE = /animation-timeline|view-timeline|scroll-timeline|anchor-name|position-anchor/
 const lengthTimesLength = /(\d*\.?\d+(px|rem|em|vw|vh|%)\s*\*\s*var\(--[\w-]+\))|(var\(--fluid-k\)\s*\*\s*\d*\.?\d+(px|rem|em|vw|vh|%))/
 
 function lineOf(text, index) {
@@ -130,7 +134,7 @@ export function auditCss(css, file, { scss = /\.s[ac]ss$/.test(file), lineOffset
     const sameRule = byRule.get(ruleKey(d))
     const earlier = sameRule.filter((x) => x.name === d.name && x.index < d.index)
     const later = sameRule.filter((x) => x.name === d.name && x.index > d.index)
-    if (custom && NEW_UNITS.test(v) && !guardedBy(d, /svh|lvh|dvh|svw|dvw|lvw|cq|container|\d(sv|lv|dv)/)) add('unguarded-unit', d, `${d.name}: ${v.trim()}`)
+    if (custom && NEW_UNITS.test(v) && !guardedBy(d, /svh|lvh|dvh|svw|dvw|lvw|cq|container|\d(sv|lv|dv)/) && !guardedBy(d, LATER_FEATURE)) add('unguarded-unit', d, `${d.name}: ${v.trim()}`)
     else if (custom && FUNCS.test(v) && !guardedBy(d, /min\(|max\(|clamp\(/)) add('unguarded-function', d, `${d.name}: ${v.trim()}`)
     if (!custom && NEW_UNITS.test(v) && !earlier.length && !guardedBy(d, /./)) add('no-fallback', d, `${d.name}: ${v.trim()}`)
     if (!custom && /(?<![\w-])\d*\.?\d+dvh\b/.test(v) && /height|top|bottom|inset|font|margin|padding|gap|size/.test(d.name)) add('dvh-size', d, `${d.name}: ${v.trim()}`)

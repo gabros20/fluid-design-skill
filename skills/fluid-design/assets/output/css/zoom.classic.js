@@ -1,9 +1,9 @@
-// fluid-design 3.0.0 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
+// fluid-design 3.1.0 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
 // Browser-zoom compensation as a classic script. Load it first in <head>, before the stylesheet:
 //   <script src="/fluid/zoom.classic.js"></script>
 // Not type="module": a module runs after first paint, so a page opened zoomed would jump.
 // Or paste the last line into an inline <script>; under a hash-based CSP allow
-//   script-src 'sha256-IGvZ4X7oIGqbqWVqOznVFn8SHDwLm50TJStwFJwEO/s='
+//   script-src 'sha256-EyDImgD28nwmE1zLNodx2S0CwGpuKFdu8WbGmO+H4A4='
 
 (function installFluidZoom(env) {
   env = env || {}
@@ -59,18 +59,21 @@
     return toolbar >= 0 && toolbar <= 200 ? best : 1
   }
 
+  /** @type {CSSStyleSheet | null} */
   var sheet = null
   var adopt = false
   try {
     if ('adoptedStyleSheets' in doc && typeof w.CSSStyleSheet === 'function') {
-      sheet = new w.CSSStyleSheet()
-      adopt = typeof sheet.replaceSync === 'function'
+      var created = new w.CSSStyleSheet()
+      adopt = typeof created.replaceSync === 'function'
+      sheet = created
     }
   } catch (e) {
     adopt = false
   }
+  /** @param {string} value */
   function write(value) {
-    if (adopt) {
+    if (adopt && sheet) {
       sheet.replaceSync(':root { --fluid-zoom: ' + value + ' }')
       if (doc.adoptedStyleSheets.indexOf(sheet) < 0) doc.adoptedStyleSheets = doc.adoptedStyleSheets.concat([sheet])
     } else {
@@ -94,11 +97,13 @@
     write(value)
   }
 
+  /** @type {MediaQueryList | null} */
   var mq = null
   function watchDpr() {
     if (mq) mq.removeEventListener('change', onDpr)
-    mq = w.matchMedia('(resolution: ' + (w.devicePixelRatio || 1) + 'dppx)')
-    mq.addEventListener('change', onDpr)
+    var query = w.matchMedia('(resolution: ' + (w.devicePixelRatio || 1) + 'dppx)')
+    query.addEventListener('change', onDpr)
+    mq = query
   }
   function onDpr() {
     apply()

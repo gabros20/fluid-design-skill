@@ -37,7 +37,11 @@
 /** Detect the page zoom, write it to `--fluid-zoom` on :root, and keep it
  * current on resize and display changes. Returns a cleanup function.
  * `env` ({ window, document, navigator }) replaces the globals; it exists for
- * tests/zoom-detect.mjs, and pages call it with no argument. */
+ * tests/zoom-detect.mjs, and pages call it with no argument. Typed in JSDoc so projects that
+ * type-check JavaScript (`checkJs` under `strict`, Astro's strict preset) accept the file as is;
+ * the stand-ins are `any` because tests pass partial fakes.
+ * @param {{ window?: any, document?: any, navigator?: any }} [env]
+ * @returns {() => void} */
 export function installFluidZoom(env) {
   env = env || {}
   var w = env.window || window
@@ -127,19 +131,22 @@ export function installFluidZoom(env) {
 
   // Where the value goes. A constructable stylesheet when the browser has
   // them (see the header for why); the <html> style attribute otherwise.
+  /** @type {CSSStyleSheet | null} */
   var sheet = null
   var adopt = false
   try {
     if ('adoptedStyleSheets' in doc && typeof w.CSSStyleSheet === 'function') {
-      sheet = new w.CSSStyleSheet()
-      adopt = typeof sheet.replaceSync === 'function'
+      var created = new w.CSSStyleSheet()
+      adopt = typeof created.replaceSync === 'function'
+      sheet = created
     }
   } catch (e) {
     // Safari < 16.4 has CSSStyleSheet but its constructor throws.
     adopt = false
   }
+  /** @param {string} value */
   function write(value) {
-    if (adopt) {
+    if (adopt && sheet) {
       sheet.replaceSync(':root { --fluid-zoom: ' + value + ' }')
       // Adopt once; re-adopt if something replaced the list since.
       if (doc.adoptedStyleSheets.indexOf(sheet) < 0) doc.adoptedStyleSheets = doc.adoptedStyleSheets.concat([sheet])
@@ -171,13 +178,15 @@ export function installFluidZoom(env) {
     write(value)
   }
 
+  /** @type {MediaQueryList | null} */
   var mq = null
   function watchDpr() {
     // A dpr-only change (the window moved to another display, or a zoom
     // step that left innerWidth unchanged) fires no resize event.
     if (mq) mq.removeEventListener('change', onDpr)
-    mq = w.matchMedia('(resolution: ' + (w.devicePixelRatio || 1) + 'dppx)')
-    mq.addEventListener('change', onDpr)
+    var query = w.matchMedia('(resolution: ' + (w.devicePixelRatio || 1) + 'dppx)')
+    query.addEventListener('change', onDpr)
+    mq = query
   }
   function onDpr() {
     apply()

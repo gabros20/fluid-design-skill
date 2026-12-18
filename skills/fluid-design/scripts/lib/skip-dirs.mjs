@@ -3,10 +3,11 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
-/** Dependencies, build output, and where coding agents keep their config and installed skills. */
+/** Dependencies, vendored copies, build and test output, and where coding agents keep their config and
+ * installed skills. */
 export const SKIP_DIRS = new Set([
-  'node_modules', '.git', '.next', 'dist', 'build', 'out', 'coverage', '.turbo', '.vercel', '.cache',
-  'verify-out', 'screenshots',
+  'node_modules', '.git', '.next', '.astro', '.svelte-kit', 'dist', 'build', 'out', 'coverage', '.turbo',
+  '.vercel', '.cache', 'vendor', 'verify-out', 'screenshots', 'playwright-report', 'test-results',
   '.claude', '.agents', '.codex', '.cursor', '.gemini', '.opencode', '.grok', '.hermes',
 ])
 

@@ -1,4 +1,4 @@
-// fluid-design 3.0.0 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
+// fluid-design 3.1.0 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
 
 // fluid-zoom.js — give fluid type back its response to browser zoom.
 //
@@ -39,7 +39,11 @@
 /** Detect the page zoom, write it to `--fluid-zoom` on :root, and keep it
  * current on resize and display changes. Returns a cleanup function.
  * `env` ({ window, document, navigator }) replaces the globals; it exists for
- * tests/zoom-detect.mjs, and pages call it with no argument. */
+ * tests/zoom-detect.mjs, and pages call it with no argument. Typed in JSDoc so projects that
+ * type-check JavaScript (`checkJs` under `strict`, Astro's strict preset) accept the file as is;
+ * the stand-ins are `any` because tests pass partial fakes.
+ * @param {{ window?: any, document?: any, navigator?: any }} [env]
+ * @returns {() => void} */
 export function installFluidZoom(env) {
   env = env || {}
   var w = env.window || window
@@ -129,19 +133,22 @@ export function installFluidZoom(env) {
 
   // Where the value goes. A constructable stylesheet when the browser has
   // them (see the header for why); the <html> style attribute otherwise.
+  /** @type {CSSStyleSheet | null} */
   var sheet = null
   var adopt = false
   try {
     if ('adoptedStyleSheets' in doc && typeof w.CSSStyleSheet === 'function') {
-      sheet = new w.CSSStyleSheet()
-      adopt = typeof sheet.replaceSync === 'function'
+      var created = new w.CSSStyleSheet()
+      adopt = typeof created.replaceSync === 'function'
+      sheet = created
     }
   } catch (e) {
     // Safari < 16.4 has CSSStyleSheet but its constructor throws.
     adopt = false
   }
+  /** @param {string} value */
   function write(value) {
-    if (adopt) {
+    if (adopt && sheet) {
       sheet.replaceSync(':root { --fluid-zoom: ' + value + ' }')
       // Adopt once; re-adopt if something replaced the list since.
       if (doc.adoptedStyleSheets.indexOf(sheet) < 0) doc.adoptedStyleSheets = doc.adoptedStyleSheets.concat([sheet])
@@ -173,13 +180,15 @@ export function installFluidZoom(env) {
     write(value)
   }
 
+  /** @type {MediaQueryList | null} */
   var mq = null
   function watchDpr() {
     // A dpr-only change (the window moved to another display, or a zoom
     // step that left innerWidth unchanged) fires no resize event.
     if (mq) mq.removeEventListener('change', onDpr)
-    mq = w.matchMedia('(resolution: ' + (w.devicePixelRatio || 1) + 'dppx)')
-    mq.addEventListener('change', onDpr)
+    var query = w.matchMedia('(resolution: ' + (w.devicePixelRatio || 1) + 'dppx)')
+    query.addEventListener('change', onDpr)
+    mq = query
   }
   function onDpr() {
     apply()
@@ -201,7 +210,7 @@ export function installFluidZoom(env) {
  * file it is built from the function text; `fluid generate` replaces both
  * lines below with string literals fixed at generate time (comment lines
  * stripped), which is what a CSP hash needs. */
-export const FLUID_ZOOM_INLINE = "(function installFluidZoom(env) {\n  env = env || {}\n  var w = env.window || window\n  var doc = env.document || document\n  var nav = env.navigator || navigator\n  var MAC = /Mac|iPhone|iPad/.test(nav.platform || nav.userAgent)\n  var NATIVE = MAC ? [1, 2, 3] : [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3, 3.5, 4]\n  var TOLERANCE = 0.04\n\n  var SAFARI = !nav.userAgentData && /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(nav.userAgent)\n  var SAFARI_STEPS = [1.15, 1.25, 1.5, 1.75, 2, 2.5, 3]\n\n  function detectSafari() {\n    var ow = w.outerWidth\n    var iw = w.innerWidth\n    var oh = w.outerHeight\n    var ih = w.innerHeight\n    if (!ow || !iw || !oh || !ih || w.top !== w.self) return null\n    var z = ow / iw\n    if (z < 1.05) return 1\n    var step = 1\n    for (var i = 0; i < SAFARI_STEPS.length; i++) if (Math.abs(SAFARI_STEPS[i] - z) / SAFARI_STEPS[i] < 0.01) step = SAFARI_STEPS[i]\n    if (step === 1) return 1\n    var toolbar = oh - ih * step\n    return toolbar >= 0 && toolbar <= 150 ? step : 1\n  }\n\n  function detect() {\n    if (SAFARI) return detectSafari()\n    if (!nav.userAgentData) return 1\n    var ow = w.outerWidth\n    var iw = w.innerWidth\n    var oh = w.outerHeight\n    var ih = w.innerHeight\n    var dpr = w.devicePixelRatio || 1\n    if (!ow || !iw || !oh || !ih || w.top !== w.self) return null\n    var r = ow / iw\n    var best = 1\n    var bestErr = Infinity\n    for (var i = 0; i < NATIVE.length; i++) {\n      var z = dpr / NATIVE[i]\n      var err = Math.abs(z - r) / r\n      if (err < bestErr) {\n        bestErr = err\n        best = z\n      }\n    }\n    if (bestErr > TOLERANCE) return 1\n    best = Math.min(4, Math.max(1, best))\n    if (best === 1) return 1\n    var toolbar = oh - ih * best\n    return toolbar >= 0 && toolbar <= 200 ? best : 1\n  }\n\n  var sheet = null\n  var adopt = false\n  try {\n    if ('adoptedStyleSheets' in doc && typeof w.CSSStyleSheet === 'function') {\n      sheet = new w.CSSStyleSheet()\n      adopt = typeof sheet.replaceSync === 'function'\n    }\n  } catch (e) {\n    adopt = false\n  }\n  function write(value) {\n    if (adopt) {\n      sheet.replaceSync(':root { --fluid-zoom: ' + value + ' }')\n      if (doc.adoptedStyleSheets.indexOf(sheet) < 0) doc.adoptedStyleSheets = doc.adoptedStyleSheets.concat([sheet])\n    } else {\n      doc.documentElement.style.setProperty('--fluid-zoom', value)\n    }\n  }\n\n  var last = ''\n  var tries = 0\n  function apply() {\n    var z = detect()\n    if (z === null) {\n      if (w.top === w.self && tries++ < 30) w.requestAnimationFrame(apply)\n      z = 1\n    }\n    var value = String(Math.round(z * 1000) / 1000)\n    if (value === last) return\n    var first = last === ''\n    last = value\n    if (!adopt && first && value === '1') return\n    write(value)\n  }\n\n  var mq = null\n  function watchDpr() {\n    if (mq) mq.removeEventListener('change', onDpr)\n    mq = w.matchMedia('(resolution: ' + (w.devicePixelRatio || 1) + 'dppx)')\n    mq.addEventListener('change', onDpr)\n  }\n  function onDpr() {\n    apply()\n    watchDpr()\n  }\n\n  apply()\n  watchDpr()\n  w.addEventListener('resize', apply)\n  w.addEventListener('load', apply)\n  return function cleanup() {\n    w.removeEventListener('resize', apply)\n    w.removeEventListener('load', apply)\n    if (mq) mq.removeEventListener('change', onDpr)\n  }\n})();"
+export const FLUID_ZOOM_INLINE = "(function installFluidZoom(env) {\n  env = env || {}\n  var w = env.window || window\n  var doc = env.document || document\n  var nav = env.navigator || navigator\n  var MAC = /Mac|iPhone|iPad/.test(nav.platform || nav.userAgent)\n  var NATIVE = MAC ? [1, 2, 3] : [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3, 3.5, 4]\n  var TOLERANCE = 0.04\n\n  var SAFARI = !nav.userAgentData && /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(nav.userAgent)\n  var SAFARI_STEPS = [1.15, 1.25, 1.5, 1.75, 2, 2.5, 3]\n\n  function detectSafari() {\n    var ow = w.outerWidth\n    var iw = w.innerWidth\n    var oh = w.outerHeight\n    var ih = w.innerHeight\n    if (!ow || !iw || !oh || !ih || w.top !== w.self) return null\n    var z = ow / iw\n    if (z < 1.05) return 1\n    var step = 1\n    for (var i = 0; i < SAFARI_STEPS.length; i++) if (Math.abs(SAFARI_STEPS[i] - z) / SAFARI_STEPS[i] < 0.01) step = SAFARI_STEPS[i]\n    if (step === 1) return 1\n    var toolbar = oh - ih * step\n    return toolbar >= 0 && toolbar <= 150 ? step : 1\n  }\n\n  function detect() {\n    if (SAFARI) return detectSafari()\n    if (!nav.userAgentData) return 1\n    var ow = w.outerWidth\n    var iw = w.innerWidth\n    var oh = w.outerHeight\n    var ih = w.innerHeight\n    var dpr = w.devicePixelRatio || 1\n    if (!ow || !iw || !oh || !ih || w.top !== w.self) return null\n    var r = ow / iw\n    var best = 1\n    var bestErr = Infinity\n    for (var i = 0; i < NATIVE.length; i++) {\n      var z = dpr / NATIVE[i]\n      var err = Math.abs(z - r) / r\n      if (err < bestErr) {\n        bestErr = err\n        best = z\n      }\n    }\n    if (bestErr > TOLERANCE) return 1\n    best = Math.min(4, Math.max(1, best))\n    if (best === 1) return 1\n    var toolbar = oh - ih * best\n    return toolbar >= 0 && toolbar <= 200 ? best : 1\n  }\n\n  /** @type {CSSStyleSheet | null} */\n  var sheet = null\n  var adopt = false\n  try {\n    if ('adoptedStyleSheets' in doc && typeof w.CSSStyleSheet === 'function') {\n      var created = new w.CSSStyleSheet()\n      adopt = typeof created.replaceSync === 'function'\n      sheet = created\n    }\n  } catch (e) {\n    adopt = false\n  }\n  /** @param {string} value */\n  function write(value) {\n    if (adopt && sheet) {\n      sheet.replaceSync(':root { --fluid-zoom: ' + value + ' }')\n      if (doc.adoptedStyleSheets.indexOf(sheet) < 0) doc.adoptedStyleSheets = doc.adoptedStyleSheets.concat([sheet])\n    } else {\n      doc.documentElement.style.setProperty('--fluid-zoom', value)\n    }\n  }\n\n  var last = ''\n  var tries = 0\n  function apply() {\n    var z = detect()\n    if (z === null) {\n      if (w.top === w.self && tries++ < 30) w.requestAnimationFrame(apply)\n      z = 1\n    }\n    var value = String(Math.round(z * 1000) / 1000)\n    if (value === last) return\n    var first = last === ''\n    last = value\n    if (!adopt && first && value === '1') return\n    write(value)\n  }\n\n  /** @type {MediaQueryList | null} */\n  var mq = null\n  function watchDpr() {\n    if (mq) mq.removeEventListener('change', onDpr)\n    var query = w.matchMedia('(resolution: ' + (w.devicePixelRatio || 1) + 'dppx)')\n    query.addEventListener('change', onDpr)\n    mq = query\n  }\n  function onDpr() {\n    apply()\n    watchDpr()\n  }\n\n  apply()\n  watchDpr()\n  w.addEventListener('resize', apply)\n  w.addEventListener('load', apply)\n  return function cleanup() {\n    w.removeEventListener('resize', apply)\n    w.removeEventListener('load', apply)\n    if (mq) mq.removeEventListener('change', onDpr)\n  }\n})();"
 /** CSP hash of FLUID_ZOOM_INLINE for script-src ('sha256-…'). Empty in this
  * source file; the generated runtime/zoom.js carries the real one. */
-export const FLUID_ZOOM_SHA256 = 'sha256-IGvZ4X7oIGqbqWVqOznVFn8SHDwLm50TJStwFJwEO/s='
+export const FLUID_ZOOM_SHA256 = 'sha256-EyDImgD28nwmE1zLNodx2S0CwGpuKFdu8WbGmO+H4A4='

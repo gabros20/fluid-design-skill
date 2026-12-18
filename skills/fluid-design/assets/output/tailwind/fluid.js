@@ -1,4 +1,4 @@
-// fluid-design 3.0.0 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
+// fluid-design 3.1.0 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
 // fluid.js — the frame numbers and the current sizes in px, for code that needs a number:
 // a GSAP distance, a ScrollTrigger end, a canvas. CSS needs none of this.
 //
@@ -16,8 +16,10 @@ export const PHONE_QUERY = '(max-width: 1023.98px)'
 export const TOKENS = Object.freeze(["text-display","text-heading","text-title","text-lead","text-body","text-small","space-section","space-block","space-gap","space-stack"])
 
 const PREFIX = 'fluid-'
+/** @type {Record<string, string>} */
 const SYSTEM = {"gutter":"--fluid-gutter","screen":"--fluid-screen","k":"--fluid-k"}
 
+/** @param {string} name */
 function prop(name) {
   if (SYSTEM[name]) return SYSTEM[name]
   if (TOKENS.indexOf(name) < 0) throw new Error('fluid: no token "' + name + '" (known: ' + TOKENS.join(', ') + ', gutter, screen, k)')
@@ -25,7 +27,8 @@ function prop(name) {
 }
 
 /** A token's current value in px where `el` is (default: the root). The tokens are registered
- * lengths, so the computed value is already px; where @property is missing, a probe measures it. */
+ * lengths, so the computed value is already px; where @property is missing, a probe measures it.
+ * @param {string} name @param {Element} [el] @returns {number} */
 export function px(name, el) {
   const target = el || document.documentElement
   const p = prop(name)
@@ -39,7 +42,8 @@ export function px(name, el) {
   return out
 }
 
-/** `n` drawn px at the current scale: n × --fluid-k. */
+/** `n` drawn px at the current scale: n × --fluid-k.
+ * @param {number} n @param {Element} [el] @returns {number} */
 export function k(n, el) {
   return n * px('k', el)
 }

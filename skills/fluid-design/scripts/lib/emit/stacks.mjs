@@ -146,8 +146,10 @@ export const PHONE_QUERY = '${phoneQuery(c)}'
 export const TOKENS = Object.freeze(${JSON.stringify(names)})
 
 const PREFIX = '${c.output.prefix}'
+/** @type {Record<string, string>} */
 const SYSTEM = ${JSON.stringify(SYSTEM)}
 
+/** @param {string} name */
 function prop(name) {
   if (SYSTEM[name]) return SYSTEM[name]
   if (TOKENS.indexOf(name) < 0) throw new Error('fluid: no token "' + name + '" (known: ' + TOKENS.join(', ') + ', gutter, screen, k)')
@@ -155,7 +157,8 @@ function prop(name) {
 }
 
 /** A token's current value in px where \`el\` is (default: the root). The tokens are registered
- * lengths, so the computed value is already px; where @property is missing, a probe measures it. */
+ * lengths, so the computed value is already px; where @property is missing, a probe measures it.
+ * @param {string} name @param {Element} [el] @returns {number} */
 export function px(name, el) {
   const target = el || document.documentElement
   const p = prop(name)
@@ -169,7 +172,8 @@ export function px(name, el) {
   return out
 }
 
-/** \`n\` drawn px at the current scale: n × --fluid-k. */
+/** \`n\` drawn px at the current scale: n × --fluid-k.
+ * @param {number} n @param {Element} [el] @returns {number} */
 export function k(n, el) {
   return n * px('k', el)
 }
