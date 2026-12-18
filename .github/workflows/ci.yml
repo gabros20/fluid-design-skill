@@ -5,12 +5,11 @@ on:
   pull_request:
 
 jobs:
-  # The zero-browser suite on every OS the binaries ship for: generated files
-  # current, invariants, v1 parity, the CLI end to end (CRLF and formatter
-  # cases included), the audit self-test, the zoom-detect table (npm test),
-  # and the standalone binary for that runner through init / check / calc /
-  # explain / audit. Everything runs from the repository root. The
-  # skill-family gate (scripts/check-sync) is check-sync.yml's alone.
+  # The zero-browser suite on every OS the binaries ship for: generated files current and the
+  # model's invariants on every config fixture, the unit tests (config, model, DTCG, every CLI
+  # command), the zoom-detect table, the Sass and Tailwind compiles, and the standalone binary for
+  # that runner through init / add / generate / check / explain / audit. The skill-family gate
+  # (scripts/check-sync) is check-sync.yml's alone.
   test:
     strategy:
       fail-fast: false
@@ -22,30 +21,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: npm ci
       - run: npm test
+      - run: npm run test:compile
       - uses: oven-sh/setup-bun@v2
       - run: node scripts/dev/build-bin.mjs --target host --smoke
 
-  # The real-browser suites (Chromium, WebKit, Firefox): the engine against
-  # the model, scopes and fluidPx, the Tailwind layer through the real
-  # compiler, the SCSS module through sass, and explain --url's verdicts.
-  # They run from the examples, which carry playwright, tailwind and sass.
+  # Real browsers (Chromium, Firefox, WebKit): fluid verify in every mode, the fallback
+  # simulations, the scroll-animation compatibility scene, and the three stacks (HTML, Astro with
+  # Sass and CSS Modules, Next with Tailwind 4) built and verified.
   browsers:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: gabros20/scroll-animation-skill
+          path: .scroll-animation-skill
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10
-      - run: pnpm install --frozen-lockfile
-        working-directory: examples/pizza-next
       - run: npm ci
-        working-directory: examples/pizza-vite-gsap
-      - run: npx playwright install --with-deps chromium webkit firefox
-        working-directory: examples/pizza-next
-      - run: npx playwright install chromium webkit firefox
-        working-directory: examples/pizza-vite-gsap
-      - run: npm run test:browsers
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:browser
+        env:
+          SCROLL_SKILL: ${{ github.workspace }}/.scroll-animation-skill/skills/scroll-animation
+      - run: npm run test:stacks

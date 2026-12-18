@@ -1,4 +1,4 @@
-# A tag v2.x.y builds the standalone binaries,
+# A tag v3.x.y builds the standalone binaries,
 # attaches them with SHA256SUMS to a GitHub Release (install-cli.sh and
 # install-cli.ps1 download from there), and publishes fluid-design-cli to npm
 # from the repository root through npm Trusted Publishing: GitHub's OIDC
@@ -34,6 +34,7 @@ jobs:
         run: |
           test "${GITHUB_REF_NAME#v}" = "$(node -p "require('./package.json').version")"
           test "${GITHUB_REF_NAME#v}" = "$(node -p "require('./.codex-plugin/plugin.json').version")"
+      - run: npm ci
       - run: npm run verify
       - name: binaries (every target) + host smoke test
         run: node scripts/dev/build-bin.mjs --smoke
