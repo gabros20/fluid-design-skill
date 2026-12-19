@@ -1,4 +1,4 @@
-// fluid-design 3.1.0 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
+// fluid-design 3.1.1 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
 // Browser-zoom compensation as a classic script. Load it first in <head>, before the stylesheet:
 //   <script src="/fluid/zoom.classic.js"></script>
 // Not type="module": a module runs after first paint, so a page opened zoomed would jump.

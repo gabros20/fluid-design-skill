@@ -5,7 +5,7 @@
 // fluid.config.json.
 
 import { readFileSync, writeFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import { defaultRoleFor, patchDtcgText, readDtcg, readJson, writeDtcgToken } from '../../lib/project.mjs'
 import { TOKEN_NAME } from '../../lib/spec.mjs'
 import { project } from '../files.mjs'
@@ -34,7 +34,7 @@ export function cmdAdd(flags, args) {
     const text = readFileSync(file, 'utf8')
     const edit = writeDtcgToken(readJson(file), name, token, p.config.rootFontSize, defaultRoleFor(name))
     writeFileSync(file, patchDtcgText(text, [edit]))
-    where = relative(process.cwd(), file) || rel
+    where = relative(process.cwd(), file).split(sep).join('/') || rel
   } else {
     const raw = readJson(p.configPath)
     raw.tokens ??= {}

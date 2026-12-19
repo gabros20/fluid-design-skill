@@ -11,6 +11,14 @@ metadata.
 
 ## [Unreleased]
 
+## [3.1.1] — 2026-12-19
+
+### Fixed
+- **Paths use `/` on Windows.** `fluid init` wrote the output folder into `.prettierignore` with
+  backslashes, which Prettier on another machine (or in CI) does not match, and `fluid add` printed the
+  token file it edited as `tokens\sizes.tokens.json`. Both now use `/` on every OS. Found by the
+  Windows CI job.
+
 ## [3.1.0] — 2026-12-19
 
 One token foundation: a project's DTCG token files are the source of its sizes, the same files its
@@ -266,7 +274,8 @@ adopts the skill-template repository layout.
   browser floor per stack, bracket values in Tailwind utilities, `cn` accepting only classes that
   compile, and `generate --watch` on editors that replace the file.
 
-[Unreleased]: https://github.com/gabros20/fluid-design-skill/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/gabros20/fluid-design-skill/compare/v3.1.1...HEAD
+[3.1.1]: https://github.com/gabros20/fluid-design-skill/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/gabros20/fluid-design-skill/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/gabros20/fluid-design-skill/compare/v2.1.1...v3.0.0
 [2.1.1]: https://github.com/gabros20/fluid-design-skill/compare/v2.1.0...v2.1.1

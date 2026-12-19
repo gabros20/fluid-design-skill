@@ -1,4 +1,4 @@
-// fluid-design 3.1.0 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
+// fluid-design 3.1.1 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
 // fluid.js — the frame numbers and the current sizes in px, for code that needs a number:
 // a GSAP distance, a ScrollTrigger end, a canvas. CSS needs none of this.
 //

@@ -1,6 +1,6 @@
 {
   "name": "fluid-design-cli",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Size tokens from the design frame, in plain CSS custom properties with fallbacks for old browsers: frame, range or static mode, a height arm for one-screen sections, for HTML, Astro and Next with CSS, Sass, CSS Modules or Tailwind v4. The `fluid` CLI of the fluid-design agent skill.",
   "keywords": [
     "fluid",

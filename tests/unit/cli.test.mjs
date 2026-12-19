@@ -151,6 +151,16 @@ test('init adds a "fluid" script to package.json, and never replaces one', () =>
   assert.equal(JSON.parse(readFileSync(join(own, 'package.json'), 'utf8')).scripts.fluid, 'node tools/fluid.js')
 })
 
+test('.prettierignore gets the nested output folder with / on every OS', () => {
+  const dir = tmp('fluid-cli')
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'x', devDependencies: { prettier: '3' } }))
+  mkdirSync(join(dir, 'src'))
+  const r = fluid(['init', '--yes', '--mode', 'frame', '--frame', '1440x900', '--phone', '390'], dir)
+  assert.equal(r.code, 0, r.err + r.out)
+  assert.match(readFileSync(join(dir, '.prettierignore'), 'utf8'), /^src\/styles\/fluid\/$/m)
+  assert.match(r.out, /wrote src\/styles\/fluid\/fluid\.css/)
+})
+
 test('the starter\'s token files: init finds them, check notes the min/max shape, migrate rewrites it, add writes there', () => {
   const tokens = JSON.stringify({ step: { $type: 'dimension', 3: { $value: { value: 3, unit: 'rem' }, $extensions: { fluid: { min: { value: 3.25, unit: 'rem' }, max: { value: 8.25, unit: 'rem' } } } } } }, null, 2)
   const dir = tmp('fluid-cli')
