@@ -28,6 +28,11 @@ export const RULES = {
     why: 'On a normal property an unknown unit drops the declaration, and the one before it wins. With nothing before it the property is unset in that browser.',
     fix: 'Write the plain value first: `min-height: 100vh; min-height: 100svh;`.',
   },
+  'typed-attr': {
+    level: 'warn',
+    why: 'attr() with a type (type(<number>), a unit such as px or %) reached every engine only in December 2026: Chrome 133, Firefox 155, Safari 27.3. Every browser before them drops the declaration, and an @supports guard only hides it, so a focal point, a bar width or a ratio read this way is lost there.',
+    fix: 'For a bounded set of values write a rule per value that sets a custom property (img[data-focus-x="37"] { --focus-x: 37% }) and read it with var(--focus-x, 50%); generate the rules. Inline style attributes need style-src \'unsafe-inline\'.',
+  },
   'dvh-size': {
     level: 'warn',
     why: 'dvh changes while the iOS and Android toolbars slide, so everything sized by it reflows during scroll, and a pinned scene jumps.',
@@ -92,6 +97,8 @@ const guardedBy = (d, test) => d.atRules.some((a) => a.name === 'supports' && te
  * units (Chrome 108, Safari 16, Firefox 110): a block behind one of them can use those units freely.
  * Scroll-driven animations: Chrome 115, Safari 26. Anchor positioning: Chrome 125, Safari 26. */
 const LATER_FEATURE = /animation-timeline|view-timeline|scroll-timeline|anchor-name|position-anchor/
+/** attr() with a type: type(<syntax>), a unit or %, or raw-string. Plain attr(name) in content works everywhere. */
+const TYPED_ATTR = /attr\(\s*[\w-]+\s+(type\(|raw-string\b|%|[a-z]+\s*[,)])/i
 const lengthTimesLength = /(\d*\.?\d+(px|rem|em|vw|vh|%)\s*\*\s*var\(--[\w-]+\))|(var\(--fluid-k\)\s*\*\s*\d*\.?\d+(px|rem|em|vw|vh|%))/
 
 function lineOf(text, index) {
@@ -141,6 +148,7 @@ export function auditCss(css, file, { scss = /\.s[ac]ss$/.test(file), lineOffset
     if (!custom && /^(min-|max-)?height$/.test(d.name) && /(?<![\w.-])100vh\b/.test(v) && !later.some((x) => /svh|dvh|lvh|--fluid-screen/.test(x.value))) add('vh-without-svh', d, `${d.name}: ${v.trim()}`)
     if (d.name === 'font-size' && FONT_LITERAL.test(v) && !/^\s*0/.test(v)) add('raw-font-size', d, `font-size: ${v.trim()}`)
     if (lengthTimesLength.test(v)) add('length-times-length', d, `${d.name}: ${v.trim()}`)
+    if (TYPED_ATTR.test(v)) add('typed-attr', d, `${d.name}: ${v.trim()}`)
     if (V2.test(v)) add('v2-unit', d, `${d.name}: ${v.trim()}`)
     else {
       for (const m of v.matchAll(/var\(\s*--fluid-([\w-]+)/g)) {

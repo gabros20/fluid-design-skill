@@ -11,13 +11,18 @@ metadata.
 
 ## [Unreleased]
 
-## [3.1.0] — 2026-12-18
+## [3.1.0] — 2026-12-19
 
 One token foundation: a project's DTCG token files are the source of its sizes, the same files its
 own token script reads for colour and motion. fluid-design generates the fluid sizes from them, and
 the script keeps the rest.
 
 ### Added
+- **Audit rule `typed-attr` (warning).** `attr()` with a type (`type(<number>)`, a unit, `%`) reached
+  every engine only in December 2026 (Chrome 133, Firefox 155, Safari 27.3); before that the
+  declaration is dropped, and an `@supports` guard only hides the loss. The fix in
+  [fallbacks.md](skills/fluid-design/references/fallbacks.md) §2: a generated rule per value that sets a
+  custom property, read with `var()`. Found on a site whose image focal points worked in Chrome only.
 - **`fluid init` finds the token files.** `*.tokens.json` files in `tokens/`, `src/tokens/` or
   `design-tokens/` that hold fluid size tokens become the `source`, and the config keeps no sizes.
   `--tokens` takes a comma-separated list.

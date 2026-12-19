@@ -26,6 +26,7 @@ Produces: CSS whose every new feature has a working older path, and a tested cla
 | Inside `@supports (animation-timeline: view()) { … }` (or anchor positioning) | every browser with the feature has svh, lvh, dvh and container units, so the block may use them; the audit accepts it as a guard | works |
 | `@container (…) { … }` | the at-rule is dropped, the base styles stay | works |
 | `@property` | the property is unregistered; tokens still work, as text | works |
+| Typed `attr()`: `calc(attr(data-x type(<number>), 50) * 1%)`, `attr(data-w px)` | the declaration is dropped; inside `@supports` the block is skipped, so the value is never applied | **missing**: Chrome 133, Firefox 155, Safari 27.3 only |
 | `@layer` (Safari before 15.4) | every rule inside a layer is dropped | **breaks**: keep sizing CSS out of layers, or accept the floor |
 
 The collapses were measured in Chromium, Firefox and WebKit by renaming units the engines do not know
@@ -43,7 +44,12 @@ The collapses were measured in Chromium, Firefox and WebKit by renaming units th
 4. **Give `env()` a fallback.** `env(safe-area-inset-bottom, 0px)` (rule `env-no-fallback`).
 5. **Never depend on a registration.** Register lengths with `@property` for speed, never so that
    something works: unregistered, it must still render.
-6. **Test the old path** (§5), and keep one supported browser floor per project in the README.
+6. **Don't read sizes or positions from attributes with typed `attr()`** (rule `typed-attr`). For a
+   bounded set of values (a focal point in whole percents, a span of 1–12) generate one rule per value
+   that sets a custom property, and read that: `img[data-focus-x="37"] { --focus-x: 37%; }` with
+   `object-position: var(--focus-x, 50%) var(--focus-y, 50%)`. 101 values per axis come to about
+   0.4 KB compressed, work in every browser, and need no inline `style` (which a strict CSP blocks).
+7. **Test the old path** (§5), and keep one supported browser floor per project in the README.
 
 ## 3. How fluid.css is layered
 
@@ -76,6 +82,7 @@ summed from the browser floors, as caniuse has no entry for it):
 | `@layer` | Safari < 15.4, Chrome < 99 | 0.5% |
 | `svh`/`lvh`/`dvh`, container queries, media range syntax | Safari < 15.4 / 16, Chrome < 108 / 105 | 1.5% |
 | `@property` | Safari < 16.4, Firefox < 128 | 3% |
+| Typed `attr()` | Safari < 27.3, Firefox < 155, Chrome < 133 | Baseline only since December 2026; iPhones not on iOS 27.3 lack it |
 
 Those shares concentrate on devices that cannot update: iPhone 6s, 7 and SE (1st) stop at iOS 15
 (Safari 15); Macs on Catalina stop at Safari 15.6 and on Big Sur at 16.6; Windows 7 and 8 stop at
