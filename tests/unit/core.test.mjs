@@ -180,6 +180,18 @@ test('audit rules fire on what they describe and stay quiet otherwise', () => {
   assert.deepEqual(rules('.a { font-size: var(--text-body); }'), [])
   assert.deepEqual(rules('.a { margin: calc(12px * var(--fluid-k)); }'), ['length-times-length'])
   assert.deepEqual(rules('.a { margin: calc(12 * var(--fluid-k)); }'), [])
+  // A unitless project property is a number: 100vw * 0.181 is valid
+  assert.deepEqual(rules('.a { font-size: calc(100vw * var(--masthead)); }'), [])
+  assert.deepEqual(rules('.a { margin: calc(var(--fluid-gutter) * 2px); }'), ['length-times-length'])
+  assert.deepEqual(auditText('.a { margin: calc(2px * var(--space-4)); }', 'a.css', { lengths: new Set(['space-4']) }).map((f) => f.rule), ['length-times-length'])
+  // var() defers validation like a custom property: an earlier declaration cannot rescue it
+  assert.deepEqual(rules('.a { font-size: var(--step-2); font-size: min(10cqi, var(--step-3)); }'), ['unguarded-unit'])
+  assert.deepEqual(rules('.a { padding: calc(2svh + var(--gap)); }'), ['unguarded-unit'])
+  assert.deepEqual(rules('@supports (width: 1cqi) { .a { font-size: min(10cqi, var(--step-3)); } }'), [])
+  assert.deepEqual(rules('@container (width >= 30rem) { .a { gap: max(2cqi, var(--gap)); } }'), [])
+  assert.deepEqual(rules('@container (width >= 30rem) { .a { inline-size: 4cqi; } }'), [])
+  assert.deepEqual(rules('@container (width >= 30rem) { .a { --h: calc(var(--x) + 10svh); } }'), ['unguarded-unit'])
+  assert.deepEqual(rules('@supports not (height: 1lvh) { .a { --h: 100lvh; } }'), ['unguarded-unit'])
   assert.deepEqual(rules('.a { padding: calc(24 * var(--fluid)); }'), ['v2-unit'])
   assert.deepEqual(rules('.a { padding: var(--fluid-nope); }'), ['unknown-fluid-prop'])
   assert.deepEqual(rules('@supports (width: 1cqi) { :root { --w: 50cqi; } }'), ['container-units-root'])

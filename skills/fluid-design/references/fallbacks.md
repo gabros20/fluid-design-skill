@@ -18,7 +18,8 @@ Produces: CSS whose every new feature has a working older path, and a tested cla
 
 | Written as | In a browser without the feature | Measured |
 |---|---|---|
-| A normal property after an older one: `min-height: 100vh; min-height: 100svh;` | the second is dropped at parse time, the first wins | works |
+| A normal property after an older one: `min-height: 100vh; min-height: 100svh;` | the second is dropped at parse time, the first wins | works, unless a minifier drops the first (below) |
+| A normal property with `var()` after an older one: `font-size: var(--step-2); font-size: min(10cqi, var(--step-3));` | a `var()` defers validation, so the second is kept at parse time and wins the cascade; it fails at computed-value time and the property inherits or takes its initial value | **collapses** |
 | A custom property: `--h: 100svh;` | kept (a custom property accepts any text), then invalid where used: the property falls to its **initial** value | **collapses**: font-size 16px, padding 0 |
 | A custom property with an earlier one: `--h: 100vh; --h: 100svh;` | the second wins at parse time, same collapse | **collapses** |
 | `var(--h, 100vh)` | the fallback is used only when `--h` is undefined, not when its value is invalid | **collapses** |
@@ -30,15 +31,24 @@ Produces: CSS whose every new feature has a working older path, and a tested cla
 | `@layer` (Safari before 15.4) | every rule inside a layer is dropped | **breaks**: keep sizing CSS out of layers, or accept the floor |
 
 The collapses were measured in Chromium, Firefox and WebKit by renaming units the engines do not know
-(the method in §5). They are why a token must never hold a new unit without a guard.
+(the method in §5). They are why a token, or any value with `var()`, must never hold a new unit
+without a guard.
+
+**Minifiers.** Lightning CSS (Vite, Astro) and cssnano with a browserslist remove the first of a
+same-rule pair when every build target has the second: `min-height: 100vh; min-height: 100svh;`
+becomes `min-height: 100svh`. When the project's floor is below its build targets, put the new value in
+`@supports` instead; a guarded block is never merged away. Check the built CSS, not the source.
 
 ## 2. The rules
 
-1. **Guard custom properties.** A custom property holding `svh`, `lvh`, `dvh`, container units, or
-   `min()`/`max()`/`clamp()` goes inside `@supports` for that feature, after a plain value outside it.
+1. **Guard custom properties and anything with `var()`.** A custom property holding `svh`, `lvh`,
+   `dvh`, container units, or `min()`/`max()`/`clamp()`, and any declaration that mixes `var()` with
+   one of those units, goes inside `@supports` for that feature, after a plain value outside it. For
+   container units a size `@container` query is a guard too: it applies only where the units exist.
    `fluid audit` rules `unguarded-unit` (error) and `unguarded-function` (warning).
-2. **Old value first on normal properties.** `min-height: 100vh; min-height: 100svh;` Rule
-   `no-fallback` flags a new unit with nothing before it.
+2. **Old value first on plain normal properties.** `min-height: 100vh; min-height: 100svh;` works when
+   the value has no `var()` and the minifier keeps both (above). Rule `no-fallback` flags a new unit
+   with nothing before it.
 3. **Base layout outside the query.** Write the one-column (or simplest) layout plain; put the
    enhancement in `@container` or `@supports`. An old browser gets the base, not nothing.
 4. **Give `env()` a fallback.** `env(safe-area-inset-bottom, 0px)` (rule `env-no-fallback`).
@@ -108,3 +118,9 @@ takes the real path:
 each token lands on its static size. The repository's `tests/browser/fallback.test.mjs` runs all the
 renames above in three engines and asserts that headings, copy, padding and the hero keep their
 size, plus a control that shows the unguarded collapse.
+
+A site can run the same check on its built CSS in one browser: delete every `@supports` rule that
+tests a unit or colour function, every size `@container` rule and every `@property` through the CSSOM,
+then assert headings keep a sane size, text keeps its contrast and nothing scrolls sideways. That
+catches a missing base. It cannot catch a deferred `var()` value, because today's engine knows the
+unit: the audit's `unguarded-unit` rule is what catches that.

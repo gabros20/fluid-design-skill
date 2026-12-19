@@ -1,4 +1,4 @@
-/* fluid-design 3.1.1 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
+/* fluid-design 3.2.0 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
    Import once, globally. Components read the tokens (font-size: var(--text-display)); they never
    restate a size. Inside [data-fluid-fit] the sizes also fit the window height. */
 
@@ -18,7 +18,7 @@
 /* 1. Static sizes, the drawn size in rem: what a browser without min() (before 2020) keeps. */
 
 :root {
-  --fluid-build: "3.1.1+9081e994";
+  --fluid-build: "3.2.0+9081e994";
   --fluid-k: 0.0625rem;
   --fluid-page-max: 105rem;
   --fluid-screen: 100vh;

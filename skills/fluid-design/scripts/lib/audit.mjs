@@ -4,7 +4,7 @@
 //
 //   RULES                       id → { level, why, fix }
 //   auditText(text, file)       findings for one stylesheet (or the <style> blocks of a component)
-//   auditDir(dir, { skip })     findings for every stylesheet and component under dir
+//   auditDir(dir, { skip, known, lengths })  findings for every stylesheet and component under dir
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve as resolvePath, sep } from 'node:path'
@@ -15,8 +15,8 @@ import { SYSTEM_PROPS } from './spec.mjs'
 export const RULES = {
   'unguarded-unit': {
     level: 'error',
-    why: 'A custom property is valid at parse time whatever it holds, so a browser without the unit keeps it and fails where it is used: the property falls back to its initial value (font-size 16px, padding 0), not to an earlier declaration. Measured: Safari 15.3 collapses.',
-    fix: 'Put the declaration inside @supports (height: 1svh) (or the unit you use), after a plain value outside it.',
+    why: 'A custom property, or any declaration whose value has var(), is valid at parse time whatever it holds, so a browser without the unit keeps it, it wins the cascade, and it fails at computed-value time: the property inherits or takes its initial value (font-size 16px, padding 0), not an earlier declaration. Measured: Safari 15.3 collapses.',
+    fix: 'Write the plain value outside, then put the declaration inside @supports (height: 1svh) (or the unit you use); for container units a size @container query also guards it.',
   },
   'unguarded-function': {
     level: 'warn',
@@ -26,7 +26,7 @@ export const RULES = {
   'no-fallback': {
     level: 'warn',
     why: 'On a normal property an unknown unit drops the declaration, and the one before it wins. With nothing before it the property is unset in that browser.',
-    fix: 'Write the plain value first: `min-height: 100vh; min-height: 100svh;`.',
+    fix: 'Write the plain value first: `min-height: 100vh; min-height: 100svh;`. If a minifier targets browsers that all have the unit (Lightning CSS, a browserslist), it may drop the first one: use @supports when the floor is below the build targets.',
   },
   'typed-attr': {
     level: 'warn',
@@ -50,7 +50,7 @@ export const RULES = {
   },
   'length-times-length': {
     level: 'error',
-    why: '--fluid-k and every token are lengths. calc() cannot multiply two lengths, so the whole declaration is invalid and dropped.',
+    why: '--fluid-k and every generated token are lengths. calc() cannot multiply two lengths, so the whole declaration is invalid and dropped. A project\'s own unitless custom property (--ratio: 0.18) is a number and multiplies fine; it is not flagged.',
     fix: 'Multiply by a plain number: calc(12 * var(--fluid-k)).',
   },
   'unknown-fluid-prop': {
@@ -92,14 +92,20 @@ const V2 = /var\(--fluid(-(display|copy|ui|chrome|text-\w+|z|space))?\)/
 const FONT_LITERAL = /^\s*-?\d*\.?\d+(px|rem)\s*(!important)?\s*$/
 const WRAPPERS = /^(main|#__next|#root|#app|#___gatsby|\.app|\.page|\.wrapper|\.site|\.layout)$/
 
-const guardedBy = (d, test) => d.atRules.some((a) => a.name === 'supports' && test.test(a.params))
+/** Behind @supports for the feature: `not` and `or` conditions do not guarantee it. */
+const guardedBy = (d, test) => d.atRules.some((a) => a.name === 'supports' && !/\b(not|or)\b/i.test(a.params) && test.test(a.params))
+/** A size @container query only applies where container units exist (Chrome 105, Safari 16, Firefox 110). */
+const inSizeContainer = (d) => d.atRules.some((a) => a.name === 'container' && /width|height|inline-size|block-size/.test(a.params))
+/** Generated lengths: the system properties and, with a project, every token name. */
+const LENGTH_PROPS = ['fluid-k', 'fluid-screen', 'fluid-page-max', 'fluid-gutter']
 /** Features every browser shipped after the small, large and dynamic viewport units and container
  * units (Chrome 108, Safari 16, Firefox 110): a block behind one of them can use those units freely.
  * Scroll-driven animations: Chrome 115, Safari 26. Anchor positioning: Chrome 125, Safari 26. */
 const LATER_FEATURE = /animation-timeline|view-timeline|scroll-timeline|anchor-name|position-anchor/
 /** attr() with a type: type(<syntax>), a unit or %, or raw-string. Plain attr(name) in content works everywhere. */
 const TYPED_ATTR = /attr\(\s*[\w-]+\s+(type\(|raw-string\b|%|[a-z]+\s*[,)])/i
-const lengthTimesLength = /(\d*\.?\d+(px|rem|em|vw|vh|%)\s*\*\s*var\(--[\w-]+\))|(var\(--fluid-k\)\s*\*\s*\d*\.?\d+(px|rem|em|vw|vh|%))/
+const LENGTH = String.raw`\d*\.?\d+(?:px|rem|em|vw|vh|vi|vb|svh|lvh|dvh|cqi|cqw|cqh|cqb|%)`
+const lengthTimesVar = new RegExp(String.raw`${LENGTH}\s*\*\s*var\(--([\w-]+)|var\(--([\w-]+)\)\s*\*\s*${LENGTH}`, 'g')
 
 function lineOf(text, index) {
   let n = 1
@@ -119,8 +125,9 @@ function styleBlocks(text) {
 
 /** Findings for one stylesheet. `opts.tokens` (names with prefix) lets unknown-fluid-prop accept
  * a project's own --fluid-* token names when the prefix is fluid-. */
-export function auditCss(css, file, { scss = /\.s[ac]ss$/.test(file), lineOffset = 0, known = new Set() } = {}) {
+export function auditCss(css, file, { scss = /\.s[ac]ss$/.test(file), lineOffset = 0, known = new Set(), lengths = new Set() } = {}) {
   const out = []
+  const isLength = (name) => LENGTH_PROPS.includes(name) || known.has(name) || lengths.has(name)
   const add = (rule, d, detail) => out.push({ rule, level: RULES[rule].level, file, line: d.line + lineOffset, detail })
   let decls
   try {
@@ -141,13 +148,16 @@ export function auditCss(css, file, { scss = /\.s[ac]ss$/.test(file), lineOffset
     const sameRule = byRule.get(ruleKey(d))
     const earlier = sameRule.filter((x) => x.name === d.name && x.index < d.index)
     const later = sameRule.filter((x) => x.name === d.name && x.index > d.index)
-    if (custom && NEW_UNITS.test(v) && !guardedBy(d, /svh|lvh|dvh|svw|dvw|lvw|cq|container|\d(sv|lv|dv)/) && !guardedBy(d, LATER_FEATURE)) add('unguarded-unit', d, `${d.name}: ${v.trim()}`)
+    // A var() defers validation to computed-value time, as a custom property does: an earlier declaration cannot rescue it.
+    const deferred = custom || /var\(/.test(v)
+    const unitGuarded = guardedBy(d, /svh|lvh|dvh|svw|dvw|lvw|cq|container|\d(sv|lv|dv)/) || guardedBy(d, LATER_FEATURE) || (CQ.test(v) && !/(?<![\w-])\d*\.?\d+[sld]v/.test(v) && inSizeContainer(d))
+    if (deferred && NEW_UNITS.test(v) && !unitGuarded) add('unguarded-unit', d, `${d.name}: ${v.trim()}`)
     else if (custom && FUNCS.test(v) && !guardedBy(d, /min\(|max\(|clamp\(/)) add('unguarded-function', d, `${d.name}: ${v.trim()}`)
-    if (!custom && NEW_UNITS.test(v) && !earlier.length && !guardedBy(d, /./)) add('no-fallback', d, `${d.name}: ${v.trim()}`)
+    if (!deferred && NEW_UNITS.test(v) && !earlier.length && !guardedBy(d, /./) && !(CQ.test(v) && inSizeContainer(d))) add('no-fallback', d, `${d.name}: ${v.trim()}`)
     if (!custom && /(?<![\w-])\d*\.?\d+dvh\b/.test(v) && /height|top|bottom|inset|font|margin|padding|gap|size/.test(d.name)) add('dvh-size', d, `${d.name}: ${v.trim()}`)
     if (!custom && /^(min-|max-)?height$/.test(d.name) && /(?<![\w.-])100vh\b/.test(v) && !later.some((x) => /svh|dvh|lvh|--fluid-screen/.test(x.value))) add('vh-without-svh', d, `${d.name}: ${v.trim()}`)
     if (d.name === 'font-size' && FONT_LITERAL.test(v) && !/^\s*0/.test(v)) add('raw-font-size', d, `font-size: ${v.trim()}`)
-    if (lengthTimesLength.test(v)) add('length-times-length', d, `${d.name}: ${v.trim()}`)
+    if ([...v.matchAll(lengthTimesVar)].some((m) => isLength(m[1] ?? m[2]))) add('length-times-length', d, `${d.name}: ${v.trim()}`)
     if (TYPED_ATTR.test(v)) add('typed-attr', d, `${d.name}: ${v.trim()}`)
     if (V2.test(v)) add('v2-unit', d, `${d.name}: ${v.trim()}`)
     else {
@@ -176,7 +186,7 @@ const FILES = /\.(css|scss|sass|astro|vue|svelte|html)$/
 
 /** Every finding under `dir`, skipping dependencies, build output, agent folders and `skip`
  * (the generated folder). Paths in findings are relative to `dir`. */
-export function auditDir(dir, { skip = [], known = new Set() } = {}) {
+export function auditDir(dir, { skip = [], known = new Set(), lengths = new Set() } = {}) {
   const root = resolvePath(dir)
   const skipAbs = skip.map((s) => resolvePath(s))
   const out = []
@@ -192,7 +202,7 @@ export function auditDir(dir, { skip = [], known = new Set() } = {}) {
       if (st.isDirectory()) {
         if (!isSkippedDir(name, abs) && !skipAbs.some((s) => abs === s || abs.startsWith(s + sep))) walk(abs)
       } else if (FILES.test(name) && st.size < 2_000_000) {
-        out.push(...auditText(readFileSync(abs, 'utf8'), relative(root, abs).split(sep).join('/'), { known }))
+        out.push(...auditText(readFileSync(abs, 'utf8'), relative(root, abs).split(sep).join('/'), { known, lengths }))
       }
     }
   }

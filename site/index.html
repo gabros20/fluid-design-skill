@@ -781,10 +781,10 @@ section needs data-fluid-fit (fluid explain 1440x760 --fit).</div>
 
 <section id="fallbacks">
   <h2><svg class="lu" aria-hidden="true"><use href="#lu-shield-check"/></svg>Fallbacks: nothing collapses</h2>
-  <p>A custom property accepts any text, so a browser that does not know <code>svh</code> or
-  <code>clamp()</code> keeps the value and fails where it is used: the property falls to its
-  initial value. Headings become 16px, padding becomes 0. Writing an older value first does not
-  help; only <code>@supports</code> does. <code>fluid.css</code> is layered by that rule, and each
+  <p>A custom property accepts any text, and so does any value with <code>var()</code> in it, so a
+  browser that does not know <code>svh</code> or <code>clamp()</code> keeps the value and fails where it
+  is used: the property falls to its initial value. Headings become 16px, padding becomes 0. Writing an
+  older value first does not help; only <code>@supports</code> does. <code>fluid.css</code> is layered by that rule, and each
   browser stops at the last layer it understands:</p>
   <div class="steps">
     <div><b>1 · static sizes</b><span>Every token as its drawn size in rem, phone then desktop by media query. <b>Every browser in use.</b></span></div>

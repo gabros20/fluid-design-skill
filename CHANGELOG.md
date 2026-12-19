@@ -11,6 +11,32 @@ metadata.
 
 ## [Unreleased]
 
+## [3.2.0] — 2026-12-19
+
+A value with `var()` is no safer than a custom property, and a minifier can delete the old value
+written before a new one. Found on a site whose headings in container units fell back to body size in
+older Safari despite a plain value written first.
+
+### Changed
+- **`unguarded-unit` covers any value with `var()`.** `font-size: var(--step-2); font-size:
+  min(10cqi, var(--step-3));` is kept at parse time because `var()` defers validation, wins the cascade
+  and fails at computed-value time: the earlier declaration is already gone. The rule (error) now flags
+  a new unit mixed with `var()` outside a matching `@supports`, as it did for custom properties.
+- **A size `@container` query is a guard for container units** in `unguarded-unit` and `no-fallback`:
+  it applies only where the units exist. `@supports not (…)` and `or` conditions no longer count as a
+  guard.
+- **[fallbacks.md](skills/fluid-design/references/fallbacks.md)** §1 adds the `var()` case and the
+  minifier note: at modern build targets Lightning CSS turns `min-height: 100vh; min-height: 100svh`
+  into `min-height: 100svh` (and `overflow: hidden; overflow: clip` into `clip`), so when the floor is
+  below the build targets the new value goes in `@supports`. §2 rules 1–2 and §5 (testing a built
+  site) follow; fit.md and the site say the same.
+
+### Fixed
+- **`length-times-length` only flags a known length.** It rejected `calc(100vw * var(--masthead))`
+  where `--masthead` is a unitless number. It now flags a length times `--fluid-k`, `--fluid-screen`,
+  `--fluid-page-max`, `--fluid-gutter` or a token the project's config generates, and leaves a
+  project's own properties alone.
+
 ## [3.1.1] — 2026-12-19
 
 ### Fixed
@@ -274,7 +300,8 @@ adopts the skill-template repository layout.
   browser floor per stack, bracket values in Tailwind utilities, `cn` accepting only classes that
   compile, and `generate --watch` on editors that replace the file.
 
-[Unreleased]: https://github.com/gabros20/fluid-design-skill/compare/v3.1.1...HEAD
+[Unreleased]: https://github.com/gabros20/fluid-design-skill/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/gabros20/fluid-design-skill/compare/v3.1.1...v3.2.0
 [3.1.1]: https://github.com/gabros20/fluid-design-skill/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/gabros20/fluid-design-skill/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/gabros20/fluid-design-skill/compare/v2.1.1...v3.0.0

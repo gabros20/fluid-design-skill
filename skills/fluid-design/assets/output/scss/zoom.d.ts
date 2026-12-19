@@ -1,4 +1,4 @@
-// fluid-design 3.1.1 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
+// fluid-design 3.2.0 · GENERATED from fluid.config.json (frame mode, frame 1680×1050, phone 390) — do not edit. Run `fluid generate`.
 
 // Types for fluid-zoom.js, so TypeScript projects with `allowJs: false`
 // (Next's default template among them) can import it. Copy both files.

@@ -110,8 +110,9 @@ stage's size; it sizes what is inside it. Put the scope on the stage:
 - Write the old unit first, then the new one: `min-height: 100vh; min-height: 100svh;` (§ fallbacks:
   [fallbacks.md](fallbacks.md)). A browser without `svh` (Safari before 15.4, Chrome before 108) drops
   the second declaration and keeps the first.
-- Inside a custom property the old-first trick does not work: guard it with `@supports (height: 1svh)`
-  as `fluid.css` does (rule `unguarded-unit`).
+- Inside a custom property, or in any value that also has `var()`, the old-first trick does not work:
+  guard it with `@supports (height: 1svh)` as `fluid.css` does (rule `unguarded-unit`). A minifier
+  can also drop the old value when every build target has the new one (fallbacks.md §1).
 - iOS Safari before 17.4 could report the large viewport for `svh` after returning to a tab; content
   sized with `min-height` grows past the fold there instead of clipping.
 - Safe areas: `padding-bottom: max(var(--space-gap), env(safe-area-inset-bottom, 0px))`, with the

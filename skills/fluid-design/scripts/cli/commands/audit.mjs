@@ -15,7 +15,8 @@ function knownFluid(p) {
 
 export function runAudit(dir, p) {
   const skip = p ? [p.outDir] : []
-  return auditDir(dir, { skip, known: knownFluid(p) })
+  const lengths = new Set(p ? Object.keys(p.tokens).map((n) => `${p.config.output.prefix}${n}`) : [])
+  return auditDir(dir, { skip, known: knownFluid(p), lengths })
 }
 
 export function printFindings(findings, { verbose = true } = {}) {
